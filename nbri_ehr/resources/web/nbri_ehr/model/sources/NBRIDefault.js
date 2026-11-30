@@ -10,9 +10,11 @@ EHR.model.DataModelManager.registerMetadata('Default', {
         },
         'Id/demographics/dam': {
             xtype: 'ehr-animalIdUpperField',
+            bulkAddAllowUnmatched: true,
         },
         'Id/demographics/sire': {
             xtype: 'ehr-animalIdUpperField',
+            bulkAddAllowUnmatched: true,
         },
         performedby: {
             hidden: false,
