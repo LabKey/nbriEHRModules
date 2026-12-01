@@ -42,6 +42,17 @@
                             <fkDisplayColumnName>title</fkDisplayColumnName>
                         </fk>
                     </column>
+                    <column columnName="cageRequirements" wrappedColumnName="location">
+                        <columnTitle>Cage Space Requirements</columnTitle>
+                        <isUnselectable>true</isUnselectable>
+                        <shownInInsertView>false</shownInInsertView>
+                        <shownInUpdateView>false</shownInUpdateView>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>cageRequirements</fkTable>
+                            <fkColumnName>location</fkColumnName>
+                        </fk>
+                    </column>
                 </columns>
             </table>
         </tables>

@@ -58,3 +58,5 @@ clinremarks	Clinical	query	Clinical Remarks	true		study	ClinicalClinRemarks			da
 physicalExam	Clinical	query	Exam History	True		study	physicalExam			date	false	false		qcstate/publicdata	This report displays physical exam data for the selected animal
 conceptionsByDam	Reproductive Management	query	Conceptions by Dam	true		study	ConceptionsByDam			date	false	false		qcstate/publicdata	This report displays conception records where the selected animal is the dam
 dailyHealthLogEntries	General	js	Daily Health Log Entries	true		study	dailyHealthLogEntries			date	false	false		qcstate/publicdata	This report shows each daily health log entry on the selected date as one row, with its codes in sort order
+cageutil	Colony Management	query	Housing Metrics	TRUE		study	housing	Housing Metrics		date	FALSE	FALSE		qcstate/publicdata	This report contains cage space metrics for the current housing of each animal
+cageReqs	Colony Management	query	Cage Size Requirements	TRUE		study	cageSizeReqsToday			date	FALSE	FALSE		qcstate/publicdata	This report compares required and actual cage area and height for the current housing of each animal

@@ -20,6 +20,7 @@ import org.labkey.api.data.Container;
 import org.labkey.api.settings.AppProps;
 import org.labkey.api.settings.LookAndFeelProperties;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -55,6 +56,29 @@ public class NotificationHelper
         {
             return "<td style=\"" + NOTIFICATION_GRID_TD_STYLE + (additionalStyle == null ? "" : additionalStyle) + "\">" + formattedValue + "</td>";
         }
+    }
+
+    public static String getNotificationRoomGridCell(Container c, @Nullable String room)
+    {
+        return getCageDetailsLinkCell(c, room, room, null);
+    }
+
+    public static String getNotificationCageGridCell(Container c, @Nullable String room, @Nullable String location)
+    {
+        return getCageDetailsLinkCell(c, location, room, location);
+    }
+
+    private static String getCageDetailsLinkCell(Container c, @Nullable String value, @Nullable String room, @Nullable String location)
+    {
+        String formattedValue = PageFlowUtil.filter(value);
+        if (null != value && null != room)
+        {
+            ActionURL url = new ActionURL("nbri_ehr", "cageDetails", c).addParameter("room", room);
+            if (null != location)
+                url.addParameter("cage", location);
+            formattedValue = "<a href=\"" + PageFlowUtil.filter(AppProps.getInstance().getBaseServerUrl() + url.getLocalURIString()) + "\">" + formattedValue + "</a>";
+        }
+        return "<td style=\"" + NOTIFICATION_GRID_TD_STYLE + "\">" + formattedValue + "</td>";
     }
 
     public static String getNotificationGridCell(Container c, String value)
