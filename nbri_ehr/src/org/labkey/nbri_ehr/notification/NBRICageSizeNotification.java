@@ -33,6 +33,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 public class NBRICageSizeNotification extends AbstractEHRNotification
 {
@@ -142,7 +143,8 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     private Set<String> getRecentlyChangedIds(Container c, User u)
     {
         Set<String> ids = new HashSet<>();
-        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("modified"), "-1d", CompareType.DATE_GTE);
+        Date since = new Date(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1));
+        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("modified"), since, CompareType.GTE);
         for (String dataset : new String[]{"weight", "housing"})
         {
             TableInfo ti = getStudySchema(c, u).getTable(dataset);
