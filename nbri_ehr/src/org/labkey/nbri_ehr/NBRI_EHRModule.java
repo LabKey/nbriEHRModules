@@ -25,11 +25,18 @@ import org.labkey.api.ehr.buttons.MarkCompletedButton;
 import org.labkey.api.ehr.dataentry.DefaultDataEntryFormFactory;
 import org.labkey.api.ehr.demographics.ParentsDemographicsProvider;
 import org.labkey.api.ehr.demographics.SourceDemographicsProvider;
+import org.labkey.api.ehr.history.AntibioticSensitivityLabworkType;
+import org.labkey.api.ehr.history.ChemistryLabworkType;
 import org.labkey.api.ehr.history.DefaultAlopeciaDataSource;
 import org.labkey.api.ehr.history.DefaultAnimalRecordFlagDataSource;
 import org.labkey.api.ehr.history.DefaultClinicalRemarksDataSource;
 import org.labkey.api.ehr.history.DefaultNotesDataSource;
 import org.labkey.api.ehr.history.DefaultVitalsDataSource;
+import org.labkey.api.ehr.history.HematologyLabworkType;
+import org.labkey.api.ehr.history.MicrobiologyLabworkType;
+import org.labkey.api.ehr.history.MiscTestsLabworkType;
+import org.labkey.api.ehr.history.ParasitologyLabworkType;
+import org.labkey.api.ehr.history.SerologyLabworkType;
 import org.labkey.api.ehr.security.EHRDataAdminPermission;
 import org.labkey.api.ldk.ExtendedSimpleModule;
 import org.labkey.api.ldk.buttons.ShowEditUIButton;
@@ -181,6 +188,20 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         EHRService.get().registerHistoryDataSource(new ProtocolDataSource(this));
         EHRService.get().registerHistoryDataSource(new SerologyDataSource(this));
 
+        // Defaults first: LabworkManager keeps the last type registered under each name
+        EHRService.get().registerLabworkType(new AntibioticSensitivityLabworkType(this));
+        EHRService.get().registerLabworkType(new ChemistryLabworkType(this));
+        EHRService.get().registerLabworkType(new HematologyLabworkType(this));
+        EHRService.get().registerLabworkType(new MicrobiologyLabworkType(this));
+        EHRService.get().registerLabworkType(new MiscTestsLabworkType(this));
+        EHRService.get().registerLabworkType(new ParasitologyLabworkType(this));
+        EHRService.get().registerLabworkType(new SerologyLabworkType(this));
+        EHRService.get().registerLabworkType(new NBRIBioChemLabworkType(this));
+        EHRService.get().registerLabworkType(new NBRIHematologyLabworkType(this));
+        EHRService.get().registerLabworkType(new NBRIAntibioticSensitivityLabworkType(this));
+        EHRService.get().registerLabworkType(new NBRIMicrobiologyLabworkType(this));
+        EHRService.get().registerLabworkType(new NBRIParasitologyLabworkType(this));
+
         ehrService.registerClientDependency(ClientDependency.supplierFromPath("nbri_ehr/nbri_ehr_api"), this);
         ehrService.registerClientDependency(ClientDependency.supplierFromPath("nbri_ehr/nbriOverrides.js"), this);
         ehrService.registerActionOverride("animalHistory", this, "views/animalHistory.html");
@@ -251,8 +272,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIPairingsFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIBulkBehaviorFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIBehaviorRoundsFormType.class, this));
-        EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIChemistryImportFormType.class, this));
-        EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRISerologyImportFormType.class, this));
+        EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRILabworkFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIRearrivalFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIConceptionFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIProtocolAmendmentFormType.class, this));

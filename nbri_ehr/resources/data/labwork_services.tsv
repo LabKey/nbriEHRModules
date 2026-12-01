@@ -1,0 +1,49 @@
+servicename	outsidelab	chargetype	dataset	tissue	collectionmethod	method
+Aerobic Culture	TRUE	Clinpath	Microbiology			
+Anaerobic  Culture	TRUE	Clinpath	Microbiology			
+Antibiotic Sensitivity	TRUE	Clinpath	Microbiology			
+BAL Fluid Analysis with Cytology	TRUE	Clinpath	Misc Tests	"Bronchiole, NOS"		
+Blood smear	TRUE	Clinpath	Misc Tests
+Body Cavity Effusion Fluid Analysis	TRUE	Clinpath	Misc Tests
+Biopsy	TRUE	Clinpath	Misc Tests
+Campylobacter coli PCR	TRUE	Clinpath	Microbiology	Stool		
+Campylobacter jejuni PCR	TRUE	Clinpath	Microbiology	Stool		
+Cardiac proBNP Test	TRUE	Clinpath	Misc Tests	"Blood, NOS"		
+Clostridium difficile Toxin A and B PCR	TRUE	Clinpath	Microbiology	Stool		
+Coagulation panel	TRUE	Clinpath	Misc Tests	Plasma		
+COVID Test	TRUE	Clinpath	Misc Tests			
+Cryptosporidium spp PCR	TRUE	Clinpath	Microbiology	Stool		
+CSF Analysis	TRUE	Clinpath	Misc Tests	Cerebrospinal Fluid
+CSF Glucose	TRUE	Clinpath	Misc Tests	Cerebrospinal Fluid		
+CSF Total Protein	TRUE	Clinpath	Misc Tests	Cerebrospinal Fluid		
+Cytology	TRUE	Clinpath	Misc Tests			
+Dermatophyte PCR	TRUE	Clinpath	Misc Tests			
+Dermatophyte test medium culture	TRUE	Clinpath	Misc Tests			
+Fecal culture	TRUE	Clinpath	Microbiology			
+Fecal Float	TRUE	Clinpath	Parasitology	Stool		
+Fecal Occult Blood	TRUE	Clinpath	Misc Tests	Stool		
+IDEXX Fluid Analysis	TRUE	Clinpath	Misc Tests
+Fungal Culture	TRUE	Clinpath	Microbiology			
+Giardia PCR	TRUE	Clinpath	Parasitology	Stool		
+Helicobacter PCR	TRUE	Clinpath	Microbiology	Stool		
+IDEXX CBC	TRUE	Clinpath	Hematology	Anticoagulated Whole Blood; Serum		
+iSTAT	FALSE	Clinpath	Biochemistry	"Blood, NOS"
+IDEXX Chemistry Panel	TRUE	Clinpath	Biochemistry	Anticoagulated Whole Blood; Serum
+IDEXX Microbiology Panel	TRUE	Clinpath	Microbiology	Stool
+IDEXX Parasitology Panel	TRUE	Clinpath	Parasitology	Stool
+IDEXX Macaque Basic Fecal PCR	TRUE	Clinpath	Microbiology	Stool
+IDEXX Marmoset Basic Fecal PCR	TRUE	Clinpath	Microbiology	Stool
+Microbio Fecal PCR	TRUE	Clinpath	Microbiology	Stool		
+Klebsiella pneumoniae PCR	TRUE	Clinpath	Microbiology	Stool		
+Lawsonia intracellularis PCR	TRUE	Clinpath	Microbiology	Stool		
+Malaria Screen	TRUE	Clinpath	Misc Tests	"Blood, NOS"		
+Salmonella spp PCR	TRUE	Clinpath	Microbiology	Stool		
+Shigella spp PCR	TRUE	Clinpath	Microbiology	Stool		
+Streptococcus spp PCR	TRUE	Clinpath	Microbiology			
+Tape test	TRUE	Clinpath	Misc Tests			
+Urinalysis	TRUE	Clinpath	Urinalysis	Urine		
+Urine Culture	TRUE	Clinpath	Urinalysis	Urine		
+Yersinia enterocolitica PCR	TRUE	Clinpath	Microbiology	Stool		
+4Dx Test- Canine	TRUE	Clinpath	Misc Tests	"Blood, NOS"
+VRL	TRUE	Clinpath	Serology	SERUM
+Serology	TRUE	Clinpath	Serology	SERUM
