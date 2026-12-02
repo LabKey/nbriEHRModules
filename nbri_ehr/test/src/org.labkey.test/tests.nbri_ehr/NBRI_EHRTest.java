@@ -92,6 +92,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import static org.junit.Assert.assertEquals;
@@ -117,6 +118,8 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
     private static final String PROTOCOL_EXPIRATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIProtocolExpirationNotification";
     private static final String DAILY_HEALTH_URGENT_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDailyHealthUrgentNotification";
     private static final String PROTOCOL_EXPIRATION_SUBJECT = "Protocols expiring in the next 30 days";
+    private static final String DATA_VALIDATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDataValidationNotification";
+    private static final String DATA_VALIDATION_SUBJECT = "Data Validation Notification";
     private static final String ACCESSION_NUMBER = "N26-001";
     // Assign the vet-tech role by its class-based name rather than its "EHR Veterinarian Technician" display
     // name: NIRC's role shares that display name, so a display-name lookup can resolve to the wrong module's
@@ -2908,18 +2911,137 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
         return ret;
     }
 
-    /** Sends the notification now and returns the body Dumbster recorded for it. */
     private String sendProtocolExpirationNotification()
+    {
+        return sendNotification(PROTOCOL_EXPIRATION_NOTIFICATION, PROTOCOL_EXPIRATION_SUBJECT);
+    }
+
+    /** Sends the notification now, leaves its message open in Dumbster, and returns the recorded body. */
+    private String sendNotification(String notificationClass, String subject)
     {
         // re-enabling the recorder clears the messages already captured, so only this send is found
         enableEmailRecorder();
-        NotificationAdminPage.beginAt(this, getContainerPath()).clickManuallyTriggerEmail(PROTOCOL_EXPIRATION_NOTIFICATION);
+        NotificationAdminPage.beginAt(this, getContainerPath()).clickManuallyTriggerEmail(notificationClass);
 
         goToModule("Dumbster");
-        waitForTextWithRefresh(WAIT_FOR_PAGE + WAIT_FOR_JAVASCRIPT, PROTOCOL_EXPIRATION_SUBJECT);
+        waitForTextWithRefresh(WAIT_FOR_PAGE + WAIT_FOR_JAVASCRIPT, subject);
         EmailRecordTable notifications = new EmailRecordTable(this);
-        notifications.clickMessage(notifications.getMessageWithSubjectContaining(PROTOCOL_EXPIRATION_SUBJECT));
-        return notifications.getMessageWithSubjectContaining(PROTOCOL_EXPIRATION_SUBJECT).getBody();
+        notifications.clickMessage(notifications.getMessageWithSubjectContaining(subject));
+        return notifications.getMessageWithSubjectContaining(subject).getBody();
+    }
+
+    /** Active records an animal should be reported with; an empty list is a missing record. */
+    private record DataValidationCase(String id, String status, List<String> protocols, List<String> projects, List<String> cages)
+    {
+        boolean isReported()
+        {
+            return "Alive".equals(status) && (protocols.size() != 1 || projects.size() != 1 || cages.size() != 1);
+        }
+    }
+
+    @Test
+    public void testDataValidationNotification() throws Exception
+    {
+        List<String> protocol = List.of(PROTOCOL_ID);
+        List<String> project = List.of(PROTOCOL_PROJECT_ID);
+        List<String> cage = List.of(CAGE_IN_R1);
+        List<DataValidationCase> cases = List.of(
+                new DataValidationCase("DVN0001", "Alive", protocol, project, cage),
+                new DataValidationCase("DVN0002", "Alive", List.of(), project, cage),
+                new DataValidationCase("DVN0003", "Alive", List.of(PROTOCOL_ID, DUMMY_PROTOCOL), project, cage),
+                new DataValidationCase("DVN0004", "Alive", protocol, List.of(), cage),
+                new DataValidationCase("DVN0005", "Alive", protocol, List.of(PROTOCOL_PROJECT_ID, PROJECT_ID), cage),
+                new DataValidationCase("DVN0006", "Alive", protocol, project, List.of()),
+                new DataValidationCase("DVN0007", "Alive", protocol, project, List.of(CAGE_IN_R1, CAGE_IN_R2)),
+                new DataValidationCase("DVN0008", "Dead", List.of(), List.of(), List.of()));
+        // project ended yesterday, so it no longer counts; housing ends next month, so it still does
+        DataValidationCase endedProject = new DataValidationCase("DVN0009", "Alive", protocol, List.of(), cage);
+        List<String> ids = new ArrayList<>(cases.stream().map(DataValidationCase::id).toList());
+        ids.add(endedProject.id());
+
+        DateTimeFormatter dateTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        LocalDateTime now = LocalDateTime.now();
+        String start = dateTime.format(now.minusYears(1));
+        String yesterday = dateTime.format(now.minusDays(1));
+        String nextMonth = dateTime.format(now.plusMonths(1));
+
+        log("Creating animals with missing and duplicate protocol, project, and housing records");
+        Filter idFilter = new Filter("Id", String.join(";", ids), Filter.Operator.IN);
+        for (String query : List.of("protocolAssignment", "Assignment", "Housing", "demographics"))
+            getApiHelper().deleteAllRecords("study", query, idFilter);
+
+        List<DataValidationCase> allCases = new ArrayList<>(cases);
+        allCases.add(endedProject);
+        saveRows("demographics", new String[]{"Id", "Species", "Birth", "Gender", "date", "calculated_status", "objectid", "performedby"},
+                allCases.stream().map(c -> new Object[]{c.id(), "MMU", start, getMale(), start, c.status(), UUID.randomUUID().toString(), 1004})
+                        .toArray(Object[][]::new));
+        saveActiveRecords("protocolAssignment", "protocol", cases, DataValidationCase::protocols, start, nextMonth);
+        saveActiveRecords("Assignment", "project", cases, DataValidationCase::projects, start, nextMonth);
+        saveActiveRecords("Housing", "cage", cases, DataValidationCase::cages, start, nextMonth);
+        saveRows("protocolAssignment", new String[]{"Id", "date", "enddate", "protocol", "performedby"},
+                new Object[][]{{endedProject.id(), start, null, PROTOCOL_ID, 1004}});
+        saveRows("Assignment", new String[]{"Id", "date", "enddate", "project", "performedby"},
+                new Object[][]{{endedProject.id(), start, yesterday, PROTOCOL_PROJECT_ID, 1004}});
+        saveRows("Housing", new String[]{"Id", "date", "enddate", "cage", "performedby"},
+                new Object[][]{{endedProject.id(), start, nextMonth, CAGE_IN_R1, 1004}});
+
+        List<DataValidationCase> reported = allCases.stream().filter(DataValidationCase::isReported).toList();
+        SelectRowsCommand select = new SelectRowsCommand("study", "dataValidationNotification");
+        select.addFilter(idFilter);
+        select.setColumns(List.of("Id"));
+        List<String> queryIds = select.execute(getApiHelper().getConnection(), getContainerPath()).getRows().stream()
+                .map(row -> (String) row.get("Id")).sorted().toList();
+        assertEquals("Wrong animals reported by the data validation query", reported.stream().map(DataValidationCase::id).toList(), queryIds);
+
+        log("Verifying the notification grid shows each reported animal's active records");
+        enableNotification(DATA_VALIDATION_NOTIFICATION);
+        String body = sendNotification(DATA_VALIDATION_NOTIFICATION, DATA_VALIDATION_SUBJECT);
+        Assert.assertFalse("Notification reported no issues despite invalid animals: " + body, body.contains("No Data Validation Issues"));
+        for (DataValidationCase c : reported)
+        {
+            List<String> cells = getTexts(Locator.tag("tr").withChild(Locator.tag("td").withChild(Locator.linkWithText(c.id()))).childTag("td").findElements(getDriver()));
+            assertEquals("Wrong number of cells for " + c.id(), 5, cells.size());
+            assertEquals("Wrong species for " + c.id(), "Rhesus Macaque", cells.get(1));
+            assertEquals("Wrong protocols for " + c.id(), expectedCellValues(c.protocols()), Set.of(cells.get(2).split(", ")));
+            assertEquals("Wrong projects for " + c.id(), expectedCellValues(c.projects()), Set.of(cells.get(3).split(", ")));
+            assertEquals("Wrong housing for " + c.id(), expectedCellValues(c.cages()), Set.of(cells.get(4).split(", ")));
+        }
+        for (DataValidationCase c : allCases.stream().filter(c -> !c.isReported()).toList())
+            Assert.assertFalse("Notification listed " + c.id() + ", which has no issue to report: " + body, body.contains(c.id()));
+        String reportHref = Locator.linkWithText("View Data Validation Issues").findElement(getDriver()).getAttribute("href");
+        assertNotNull("Report link has no href", reportHref);
+        Assert.assertTrue("Report link should open the data validation query: " + reportHref,
+                reportHref.endsWith("/query-executeQuery.view?schemaName=study&query.queryName=dataValidationNotification"));
+    }
+
+    private static Set<String> expectedCellValues(List<String> values)
+    {
+        return values.isEmpty() ? Set.of("None") : Set.copyOf(values);
+    }
+
+    /**
+     * Saves every value as an active record. Inserting a record closes the animal's open-ended ones, including others in
+     * the same request, so all but the last value end in the future and are saved in an earlier request.
+     */
+    private void saveActiveRecords(String queryName, String valueField, List<DataValidationCase> cases,
+                                   Function<DataValidationCase, List<String>> values, String start, String futureEnd) throws Exception
+    {
+        List<Object[]> overlapping = new ArrayList<>();
+        List<Object[]> openEnded = new ArrayList<>();
+        for (DataValidationCase c : cases)
+        {
+            List<String> animalValues = values.apply(c);
+            for (int i = 0; i < animalValues.size(); i++)
+            {
+                boolean last = i == animalValues.size() - 1;
+                (last ? openEnded : overlapping).add(new Object[]{c.id(), start, last ? null : futureEnd, animalValues.get(i), 1004});
+            }
+        }
+
+        String[] fields = {"Id", "date", "enddate", valueField, "performedby"};
+        if (!overlapping.isEmpty())
+            saveRows(queryName, fields, overlapping.toArray(Object[][]::new));
+        saveRows(queryName, fields, openEnded.toArray(Object[][]::new));
     }
 
     @Test
