@@ -5,6 +5,7 @@
  */
 -- Alive animals without exactly one active protocol assignment, project assignment, and housing record.
 -- group_concat is not DISTINCT so a duplicated assignment still shows twice.
+-- group_concat skips NULLs, so each value falls back to keep every counted row listed.
 SELECT
   d.Id,
   d.species.common_name AS species,
@@ -21,9 +22,10 @@ SELECT
 FROM study.demographics d
 
 LEFT JOIN (
-  SELECT pa.Id, COUNT(*) AS total, cast(group_concat(pa.protocol.displayName, ', ') AS varchar) AS protocols
+  SELECT pa.Id, COUNT(*) AS total, cast(group_concat(COALESCE(pa.protocol.displayName, pa.protocol), ', ') AS varchar) AS protocols
   FROM study.protocolAssignment pa
-  WHERE pa.isActive = true AND pa.qcstate.publicdata = true
+  -- NBRI's protocolAssignment isActive ignores start date, so a pending transfer would count as a second protocol
+  WHERE pa.isActive = true AND pa.date <= now() AND pa.qcstate.publicdata = true
   GROUP BY pa.Id
 ) pa ON pa.Id = d.Id
 
@@ -35,7 +37,7 @@ LEFT JOIN (
 ) a ON a.Id = d.Id
 
 LEFT JOIN (
-  SELECT h.Id, COUNT(*) AS total, cast(group_concat(h.cage, ', ') AS varchar) AS locations
+  SELECT h.Id, COUNT(*) AS total, cast(group_concat(COALESCE(h.cage, 'No location'), ', ') AS varchar) AS locations
   FROM study.housing h
   WHERE h.isActive = true AND h.qcstate.publicdata = true
   GROUP BY h.Id
