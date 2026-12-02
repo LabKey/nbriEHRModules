@@ -3008,10 +3008,10 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
         }
         for (DataValidationCase c : allCases.stream().filter(c -> !c.isReported()).toList())
             Assert.assertFalse("Notification listed " + c.id() + ", which has no issue to report: " + body, body.contains(c.id()));
-        String reportHref = Locator.linkWithText("View Data Validation Issues").findElement(getDriver()).getAttribute("href");
+        String reportHref = Locator.linkWithText("View all").findElement(getDriver()).getAttribute("href");
         assertNotNull("Report link has no href", reportHref);
         Assert.assertTrue("Report link should open the data validation query: " + reportHref,
-                reportHref.endsWith("/query-executeQuery.view?schemaName=study&query.queryName=dataValidationNotification"));
+                reportHref.endsWith("/query-executeQuery.view?schemaName=study&queryName=dataValidationNotification"));
     }
 
     private static Set<String> expectedCellValues(List<String> values)

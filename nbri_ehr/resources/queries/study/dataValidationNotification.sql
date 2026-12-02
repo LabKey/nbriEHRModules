@@ -10,10 +10,13 @@ SELECT
   d.species.common_name AS species,
   COALESCE(pa.total, 0) AS protocolCount,
   pa.protocols,
+  CASE WHEN COALESCE(pa.total, 0) <> 1 THEN TRUE ELSE FALSE END AS protocolsFlagged,
   COALESCE(a.total, 0) AS projectCount,
   a.projects,
+  CASE WHEN COALESCE(a.total, 0) <> 1 THEN TRUE ELSE FALSE END AS projectsFlagged,
   COALESCE(h.total, 0) AS housingCount,
-  h.locations
+  h.locations,
+  CASE WHEN COALESCE(h.total, 0) <> 1 THEN TRUE ELSE FALSE END AS housingFlagged
 
 FROM study.demographics d
 
