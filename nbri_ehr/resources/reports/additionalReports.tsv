@@ -64,3 +64,5 @@ microbiology	Lab Results	query	Microbiology	true		study	Microbiology Results			d
 parasitology	Lab Results	query	Parasitology	true		study	Parasitology Results			date	false	false		qcstate/publicdata	Contains results of parasitology testing
 miscTests	Lab Results	query	Misc Tests	true		study	miscTests			date	false	false		qcstate/publicdata	Contains miscellaneous lab results
 urinalysis	Lab Results	js	Urinalysis	true		study	urinalysisResults			date	false	false			Contains urinalysis results
+cageutil	Colony Management	query	Housing Metrics	TRUE		study	housing	Housing Metrics		date	FALSE	FALSE		qcstate/publicdata	This report contains cage space metrics for the current housing of each animal
+cageReqs	Colony Management	query	Cage Size Requirements	TRUE		study	cageSizeReqsToday			date	FALSE	FALSE		qcstate/publicdata	This report compares required and actual cage area and height for the current housing of each animal

@@ -117,6 +117,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
     private static final String NECROPSY_REQUEST_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRINecropsyRequestNotification";
     private static final String PROTOCOL_EXPIRATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIProtocolExpirationNotification";
     private static final String DAILY_HEALTH_URGENT_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDailyHealthUrgentNotification";
+    private static final String CAGE_SIZE_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRICageSizeNotification";
     private static final String PROTOCOL_EXPIRATION_SUBJECT = "Protocols expiring in the next 30 days";
     private static final String DATA_VALIDATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDataValidationNotification";
     private static final String DATA_VALIDATION_SUBJECT = "Data Validation Notification";
@@ -183,6 +184,19 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
     // Housed by testHousingTransferLocationColumns in different cages, so switching the row's Id must change the
     // current location it shows.
     private static final String[] TRANSFER_ANIMALS = {"HSG0001", "HSG0002"};
+
+    // Room, cage types, and animals for testCageSizeRequirements, dedicated to it so cage occupancy is exact.
+    private static final String CAGE_SIZE_ROOM_NAME = "CSZ1";
+    private static final String CAGE_TYPE_NO_SQFT = "CSZ No Sq Ft";
+    private static final String CAGE_TYPE_NO_HEIGHT = "CSZ No Height";
+    private static final String CAGE_SIZE_ADULT = "CSZ0001";
+    private static final String CAGE_SIZE_INFANT = "CSZ0002";
+    private static final String CAGE_SIZE_UNWEIGHED = "CSZ0003";
+    private static final String CAGE_SIZE_FALLBACK = "CSZ0004";
+    private static final String CAGE_SIZE_NO_HEIGHT = "CSZ0005";
+    private static final String CAGE_SIZE_TALL = "CSZ0006";
+    // #FF7377 as the browser reports it in a cell's style attribute.
+    private static final String NEGATIVE_SURPLUS_COLOR = "rgb(255, 115, 119)";
 
     // Rooms for testRoomDateDisabledCascade, dedicated to it so a sibling housing an animal or retiring a shared room
     // cannot change what it observes.
@@ -3778,6 +3792,154 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
         assertCagemates(ROOMLESS_ANIMALS[0], 2, ROOMLESS_ANIMALS[1]);
     }
 
+    /**
+     * Each animal needs the floor area and height its weight class sets in ehr_lookups.cageclass, and a cage must hold
+     * the sum of its occupants' areas and its tallest occupant's height. Infants under six months and unweighed animals
+     * need nothing.
+     */
+    @Test
+    public void testCageSizeRequirements() throws Exception
+    {
+        String room = roomKey(CAGE_SIZE_ROOM_NAME);
+        String quadCage = cageLocation(CAGE_SIZE_ROOM_NAME, "C1");
+        String noSqFtCage = cageLocation(CAGE_SIZE_ROOM_NAME, "C2");
+        String noHeightCage = cageLocation(CAGE_SIZE_ROOM_NAME, "C3");
+        String tallCage = cageLocation(CAGE_SIZE_ROOM_NAME, "C4");
+
+        log("Creating cage types missing sq ft and height, alongside two seeded types");
+        InsertRowsCommand cageTypeCmd = new InsertRowsCommand("ehr_lookups", "cage_type");
+        // 24 x 27 in is 4.5 sq ft, so the area falls back to length x width.
+        cageTypeCmd.addRow(Map.of("cagetype", CAGE_TYPE_NO_SQFT, "length", 24, "width", 27, "height", 32));
+        cageTypeCmd.addRow(Map.of("cagetype", CAGE_TYPE_NO_HEIGHT, "sqft", 6));
+        cageTypeCmd.execute(getApiHelper().getConnection(), getContainerPath());
+
+        InsertRowsCommand roomCmd = new InsertRowsCommand("ehr_lookups", "rooms");
+        roomCmd.addRow(Map.of("name", CAGE_SIZE_ROOM_NAME, "building", BUILDING_ID));
+        roomCmd.execute(getApiHelper().getConnection(), getContainerPath());
+
+        InsertRowsCommand cageCmd = new InsertRowsCommand("ehr_lookups", "cage");
+        cageCmd.addRow(Map.of("cage", "C1", "room", room, "cage_type", "Quad"));
+        cageCmd.addRow(Map.of("cage", "C2", "room", room, "cage_type", CAGE_TYPE_NO_SQFT));
+        cageCmd.addRow(Map.of("cage", "C3", "room", room, "cage_type", CAGE_TYPE_NO_HEIGHT));
+        cageCmd.addRow(Map.of("cage", "C4", "room", room, "cage_type", "8"));
+        cageCmd.execute(getApiHelper().getConnection(), getContainerPath());
+
+        Date adultBirth = Date.from(LocalDate.now().minusYears(5).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date infantBirth = Date.from(LocalDate.now().minusMonths(2).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        createAliveAnimals(new String[]{CAGE_SIZE_ADULT, CAGE_SIZE_UNWEIGHED, CAGE_SIZE_FALLBACK, CAGE_SIZE_NO_HEIGHT, CAGE_SIZE_TALL}, adultBirth);
+        createAliveAnimals(new String[]{CAGE_SIZE_INFANT}, infantBirth);
+
+        log("Housing and weighing the animals");
+        houseAnimals(new String[]{CAGE_SIZE_ADULT, CAGE_SIZE_INFANT, CAGE_SIZE_UNWEIGHED}, quadCage);
+        houseAnimals(new String[]{CAGE_SIZE_FALLBACK}, noSqFtCage);
+        houseAnimals(new String[]{CAGE_SIZE_NO_HEIGHT}, noHeightCage);
+        houseAnimals(new String[]{CAGE_SIZE_TALL}, tallCage);
+        insertWeights(Map.of(CAGE_SIZE_ADULT, 5, CAGE_SIZE_INFANT, 5, CAGE_SIZE_FALLBACK, 2, CAGE_SIZE_NO_HEIGHT, 12, CAGE_SIZE_TALL, 16));
+
+        log("Verifying each cage's space, occupancy, and surplus");
+        Map<String, Map<String, Object>> cages = new HashMap<>();
+        SelectRowsCommand select = new SelectRowsCommand("ehr_lookups", "cageRequirements");
+        select.addFilter(new Filter("room", room));
+        for (Map<String, Object> row : select.execute(getApiHelper().getConnection(), getContainerPath()).getRows())
+            cages.put((String) row.get("location"), row);
+        assertEquals("Wrong cages in " + room, Set.of(quadCage, noSqFtCage, noHeightCage, tallCage), cages.keySet());
+
+        // The infant and the unweighed animal occupy the cage but add nothing to its requirement.
+        assertCageRequirements(cages.get(quadCage), 3.0, 27.0, 6.75, 3, 4.3, 30.0, -1.3, -3.0, 2.25);
+        assertCageRequirements(cages.get(noSqFtCage), 4.5, 32.0, 12.0, 1, 3.0, 30.0, 1.5, 2.0, 12.0);
+        assertCageRequirements(cages.get(noHeightCage), 6.0, null, null, 1, 6.0, 32.0, 0.0, null, null);
+        assertCageRequirements(cages.get(tallCage), 8.3, 32.0, 22.13, 1, 8.0, 36.0, 0.3, -4.0, 22.13);
+
+        log("Verifying the cage size reports are registered, and the exceptions query is not one of them");
+        SelectRowsCommand reportSelect = new SelectRowsCommand("ehr", "reports");
+        reportSelect.addFilter(new Filter("reportname", "cageutil;cageReqs;cageReqsOOS", Filter.Operator.IN));
+        Set<Object> reports = new HashSet<>();
+        for (Map<String, Object> row : reportSelect.execute(getApiHelper().getConnection(), getContainerPath()).getRows())
+            reports.add(row.get("reportname"));
+        assertEquals("Wrong cage size reports", Set.of("cageutil", "cageReqs"), reports);
+
+        log("Verifying only cages short on area or height are out of compliance");
+        SelectRowsCommand oosSelect = new SelectRowsCommand("study", "cageSizeReqsOOS");
+        oosSelect.addFilter(new Filter("room", room));
+        Set<Object> outOfSize = new HashSet<>();
+        for (Map<String, Object> row : oosSelect.execute(getApiHelper().getConnection(), getContainerPath()).getRows())
+            outOfSize.add(row.get("Id"));
+        assertEquals("Wrong animals out of compliance", Set.of(CAGE_SIZE_ADULT, CAGE_SIZE_INFANT, CAGE_SIZE_UNWEIGHED, CAGE_SIZE_TALL), outOfSize);
+
+        log("Verifying the requirements grid highlights negative surpluses");
+        beginAt(WebTestHelper.buildURL("query", getContainerPath(), "executeQuery",
+                Map.of("schemaName", "study", "query.queryName", "cageSizeReqsToday", "query.room~eq", room)));
+        DataRegionTable grid = new DataRegionTable("query", this);
+        assertSurplusHighlight(grid, CAGE_SIZE_ADULT, "sqFtSurplus", true);
+        assertSurplusHighlight(grid, CAGE_SIZE_ADULT, "heightSurplus", true);
+        assertSurplusHighlight(grid, CAGE_SIZE_TALL, "sqFtSurplus", false);
+        assertSurplusHighlight(grid, CAGE_SIZE_TALL, "heightSurplus", true);
+        assertSurplusHighlight(grid, CAGE_SIZE_FALLBACK, "sqFtSurplus", false);
+
+        log("Verifying the cage details page shows the cage's metrics");
+        beginAt(WebTestHelper.buildURL("nbri_ehr", getContainerPath(), "cageDetails", Map.of("room", room, "cage", quadCage)));
+        waitForText("Cage Volume (cu ft)", "Area Surplus (sq ft)", "Height Surplus (in)");
+
+        log("Verifying the notification lists animals changed today whose cage is out of compliance");
+        enableNotification(CAGE_SIZE_NOTIFICATION);
+        // re-enabling the recorder clears the messages already captured, so only this send is found
+        enableEmailRecorder();
+        NotificationAdminPage.beginAt(this, getContainerPath()).clickManuallyTriggerEmail(CAGE_SIZE_NOTIFICATION);
+        goToModule("Dumbster");
+        waitForTextWithRefresh(WAIT_FOR_PAGE + WAIT_FOR_JAVASCRIPT, "Cage Size Alert");
+        EmailRecordTable notifications = new EmailRecordTable(this);
+        notifications.clickMessage(notifications.getMessageWithSubjectContaining("Cage Size Alert"));
+        String body = notifications.getMessageWithSubjectContaining("Cage Size Alert").getBody();
+        for (String animalId : List.of(CAGE_SIZE_ADULT, CAGE_SIZE_TALL))
+            Assert.assertTrue("Notification is missing " + animalId + ": " + body, body.contains(animalId));
+        for (String animalId : List.of(CAGE_SIZE_FALLBACK, CAGE_SIZE_NO_HEIGHT))
+            Assert.assertFalse("Notification listed compliant " + animalId + ": " + body, body.contains(animalId));
+    }
+
+    private void insertWeights(Map<String, Number> weights)
+    {
+        String[] fields = new String[]{"Id", "date", "weight", "QCStateLabel", "performedby"};
+        Object[][] data = weights.entrySet().stream()
+                .map(e -> new Object[]{e.getKey(), new Date(), e.getValue(), EHRQCState.COMPLETED.label, 1004})
+                .toArray(Object[][]::new);
+        SimplePostCommand insertCommand = getApiHelper().prepareInsertCommand("study", "Weight", "lsid", fields, data);
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), insertCommand, getExtraContext());
+    }
+
+    private void assertCageRequirements(Map<String, Object> cage, Double sqFt, @Nullable Double height, @Nullable Double cuFt, int animals,
+                                        Double requiredSqFt, Double requiredHeight, Double sqFtSurplus, @Nullable Double heightSurplus,
+                                        @Nullable Double cuFtPerAnimal)
+    {
+        String location = (String) cage.get("location");
+        assertNumber("Wrong area for " + location, sqFt, cage.get("cageSqFt"));
+        assertNumber("Wrong height for " + location, height, cage.get("cageHeight"));
+        assertNumber("Wrong volume for " + location, cuFt, cage.get("cageCuFt"));
+        assertNumber("Wrong occupant count for " + location, (double) animals, cage.get("TotalAnimals"));
+        assertNumber("Wrong required area for " + location, requiredSqFt, cage.get("totalRequiredSqFt"));
+        assertNumber("Wrong required height for " + location, requiredHeight, cage.get("maxRequiredHeight"));
+        assertNumber("Wrong area surplus for " + location, sqFtSurplus, cage.get("sqFtSurplus"));
+        assertNumber("Wrong height surplus for " + location, heightSurplus, cage.get("heightSurplus"));
+        assertNumber("Wrong volume per animal for " + location, cuFtPerAnimal, cage.get("cuFtPerAnimal"));
+    }
+
+    private static void assertNumber(String message, @Nullable Double expected, Object actual)
+    {
+        if (expected == null)
+            Assert.assertNull(message, actual);
+        else
+        {
+            assertNotNull(message, actual);
+            assertEquals(message, expected, ((Number) actual).doubleValue(), 0.001);
+        }
+    }
+
+    private void assertSurplusHighlight(DataRegionTable grid, String animalId, String column, boolean highlighted)
+    {
+        String style = grid.findCell(grid.getRowIndex("Id", animalId), column).getAttribute("style");
+        Assert.assertEquals("Wrong " + column + " highlight for " + animalId + ": " + style, highlighted,
+                style != null && style.contains(NEGATIVE_SURPLUS_COLOR));
+    }
+
     @Test
     public void testSnapshotShowsFullLocation() throws Exception
     {
@@ -4383,12 +4545,17 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
 
     private void createAliveAnimals(String[] animalIds) throws Exception
     {
+        createAliveAnimals(animalIds, new Date());
+    }
+
+    private void createAliveAnimals(String[] animalIds, Date birth) throws Exception
+    {
         log("Creating animals " + StringUtils.join(animalIds, ", "));
         String[] fields = new String[]{"Id", "Species", "Birth", "Gender", "date", "calculated_status", "objectid", "performedby"};
         Object[][] data = new Object[animalIds.length][];
         for (int i = 0; i < animalIds.length; i++)
         {
-            data[i] = new Object[]{animalIds[i], "MMU", (new Date()).toString(), getMale(), new Date(), "Alive", UUID.randomUUID().toString(), 1004};
+            data[i] = new Object[]{animalIds[i], "MMU", birth.toString(), getMale(), new Date(), "Alive", UUID.randomUUID().toString(), 1004};
         }
 
         SimplePostCommand insertCommand = getApiHelper().prepareInsertCommand("study", "demographics", "lsid", fields, data);

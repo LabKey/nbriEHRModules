@@ -8,9 +8,10 @@ SELECT
 d.id,
 d.id.MostRecentWeight.MostRecentWeight as MostRecentWeight,
 
-c.sqft as ReqSqFt,
+-- Infants under 6 months and animals with no weight take no cage space.
+CASE WHEN d.id.age.ageInMonths < 6 OR d.id.MostRecentWeight.MostRecentWeight IS NULL THEN 0 ELSE c.sqft END as ReqSqFt,
 
-c.height as ReqHeight
+CASE WHEN d.id.age.ageInMonths < 6 OR d.id.MostRecentWeight.MostRecentWeight IS NULL THEN 0 ELSE c.height END as ReqHeight
 
 from study.demographics d
 
@@ -20,4 +21,4 @@ LEFT JOIN ehr_lookups.cageclass c
 ON (c.low < d.id.MostRecentWeight.MostRecentWeight AND d.id.MostRecentWeight.MostRecentWeight <= c.high)
 
 WHERE
-d.calculated_status = 'Alive'
+d.calculated_status = 'Alive' AND d.qcstate.publicdata = true

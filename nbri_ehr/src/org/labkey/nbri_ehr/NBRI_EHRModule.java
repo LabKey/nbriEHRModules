@@ -64,6 +64,7 @@ import org.labkey.nbri_ehr.demographics.MostRecentBCSDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.NecropsyStatusDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ProtocolAssignmentDemographicsProvider;
 import org.labkey.nbri_ehr.history.*;
+import org.labkey.nbri_ehr.notification.NBRICageSizeNotification;
 import org.labkey.nbri_ehr.notification.NBRIClinicalMoveNotification;
 import org.labkey.nbri_ehr.notification.NBRIDailyHealthUrgentNotification;
 import org.labkey.nbri_ehr.notification.NBRIDataValidationNotification;
@@ -228,6 +229,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         NotificationService.get().registerNotification(new NBRIProtocolExpirationNotification(this));
         NotificationService.get().registerNotification(new NBRIDailyHealthUrgentNotification(this));
         NotificationService.get().registerNotification(new NBRIDataValidationNotification(this));
+        NotificationService.get().registerNotification(new NBRICageSizeNotification(this));
         // TODO: register NBRINecropsyPreliminaryNotification and NBRINecropsyFinalNotification once they can carry the printable necropsy report
 
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Printable Necropsy Report", this, DetailsURL.fromString("/nbri_ehr-necropsyReport.view"), "Pathology");
