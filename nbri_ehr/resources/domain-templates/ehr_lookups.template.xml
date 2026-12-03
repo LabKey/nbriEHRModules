@@ -76,4 +76,15 @@
         </table>
     </template>
 
+    <template xsi:type="EHRLookupsTemplateType">
+        <table tableName="lab_tests" tableDbType="TABLE">
+            <dat:tableTitle>Lab Tests</dat:tableTitle>
+            <dat:columns>
+                <dat:column columnName="importUnitMultiplier">
+                    <dat:rangeURI>double</dat:rangeURI>
+                </dat:column>
+            </dat:columns>
+        </table>
+    </template>
+
 </templates>

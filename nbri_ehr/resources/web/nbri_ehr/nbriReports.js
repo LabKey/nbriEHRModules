@@ -307,3 +307,111 @@ function addDailyHealthLogReport(panel, tab, queryName, title) {
 EHR.reports.dailyHealthLogEntries = function(panel, tab){
     addDailyHealthLogReport(panel, tab, 'dailyHealthLogEntries', 'Daily Health Log Entries');
 };
+
+EHR.reports.hematology = function(panel, tab){
+    var filterArray = panel.getFilterArray(tab);
+    var title = panel.getTitleSuffix();
+    filterArray.nonRemovable.push(LABKEY.Filter.create('QCState/Label', 'Completed;Review Required', LABKEY.Filter.Types.EQUALS_ONE_OF));
+
+    var config = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'hematologyPivot',
+        title: "By Panel" + title,
+        titleField: 'Id',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable,
+        sort: '-date'
+    });
+
+    tab.add({
+        xtype: 'ldk-querypanel',
+        style: 'margin-bottom:20px;',
+        queryConfig: config
+    });
+
+    var miscConfig = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'hematologyMisc',
+        title: "Misc Tests" + title,
+        titleField: 'Id',
+        sort: '-date',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querypanel',
+        style: 'margin-bottom:20px;',
+        queryConfig: miscConfig
+    });
+
+    var resultsConfig = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'hematologyRefRange',
+        //viewName: 'Plus Ref Range',
+        title: "Reference Ranges:",
+        titleField: 'Id',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querypanel',
+        style: 'margin-bottom:20px;',
+        queryConfig: resultsConfig
+    });
+};
+
+EHR.reports.bloodChemistry = function(panel, tab){
+    var filterArray = panel.getFilterArray(tab);
+    filterArray.nonRemovable.push(LABKEY.Filter.create('QCState/Label', 'Completed;Review Required', LABKEY.Filter.Types.EQUALS_ONE_OF));
+
+    var config = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'chemPivot',
+        title: "By Panel:",
+        titleField: 'Id',
+        sort: '-date',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querycmp',
+        style: 'margin-bottom:20px;',
+        queryConfig: config
+    });
+
+    config = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'chemMisc',
+        title: "Misc Tests:",
+        titleField: 'Id',
+        sort: '-date',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querycmp',
+        style: 'margin-bottom:20px;',
+        queryConfig: config
+    });
+
+    config = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'chemistryRefRange',
+        //viewName: 'Plus Ref Range',
+        title: "Reference Ranges:",
+        titleField: 'Id',
+        sort: '-date',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querycmp',
+        style: 'margin-bottom:20px;',
+        queryConfig: config
+    });
+}

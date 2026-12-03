@@ -1,22 +1,25 @@
 <query xmlns="http://labkey.org/data/xml/query">
     <metadata>
         <tables xmlns="http://labkey.org/data/xml">
-            <table tableName="chemistryResults" tableDbType="TABLE" useColumnOrder="true">
-                <tableUrl />
-                <insertUrl />
-                <importUrl />
-                <updateUrl />
-                <deleteUrl />
+            <table tableName="chemistryResults" tableDbType="TABLE">
+                <tableTitle>Chemistry Results</tableTitle>
                 <columns>
-                    <column columnName="Id"/>
-                    <column columnName="date">
-                        <columnTitle>Date</columnTitle>
+                    <column columnName="testid">
+                        <columnTitle>Test Id</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>chemistry_tests</fkTable>
+                            <fkColumnName>testid</fkColumnName>
+                        </fk>
                     </column>
-                    <column columnName="type">
-                        <columnTitle>Type</columnTitle>
+                    <column columnName="reviewedBy">
+                        <columnTitle>Reviewed By</columnTitle>
+                        <fk>
+                            <fkDbSchema>core</fkDbSchema>
+                            <fkTable>Users</fkTable>
+                            <fkColumnName>userId</fkColumnName>
+                        </fk>
                     </column>
-                    <!-- Re-declared from ehr/queries/study/chemistryResults.query.xml; this file
-                         replaces ehr's rather than merging with it. See weight.query.xml. -->
                     <column columnName="refRange" wrappedColumnName="lsid">
                         <columnTitle>Ref Range</columnTitle>
                         <isUnselectable>true</isUnselectable>
@@ -26,6 +29,22 @@
                             <fkTable>chemistryRefRange</fkTable>
                             <fkColumnName>lsid</fkColumnName>
                         </fk>
+                    </column>
+                    <column columnName="result">
+                        <columnTitle>Result</columnTitle>
+                    </column>
+                    <column columnName="units">
+                        <columnTitle>Units</columnTitle>
+                        <displayWidth>60</displayWidth>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>lab_test_units</fkTable>
+                            <fkColumnName>units</fkColumnName>
+                        </fk>
+                    </column>
+                    <column columnName="qualresult">
+                        <displayWidth>120</displayWidth>
+                        <columnTitle>Qualitative Result</columnTitle>
                     </column>
                 </columns>
             </table>

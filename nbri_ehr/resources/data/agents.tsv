@@ -1,0 +1,44 @@
+value	description
+CYTOMEGALOVIRUS-RHESUS	This subset populates the drop-down on the serology results entry form
+FILOVIRUS, SIMIAN	This subset populates the drop-down on the serology results entry form
+FRANCISELLA TULARENSIS	This subset populates the drop-down on the serology results entry form
+Hepatitis A	This subset populates the drop-down on the serology results entry form
+HERPES SIMPLEX VIRUS 1	This subset populates the drop-down on the serology results entry form
+HERPESVIRUS, NOS	This subset populates the drop-down on the serology results entry form
+HIV-1 (HTLV-III)	This subset populates the drop-down on the serology results entry form
+HTLV-I	This subset populates the drop-down on the serology results entry form
+Macacine herpesvirus 1 (Cercopithecine herpesvirus 1, Herpesvirus simiae, B-virus)	This subset populates the drop-down on the serology results entry form
+MEASLES VIRUS	This subset populates the drop-down on the serology results entry form
+MYCOBACTERIUM TUBERCULOSIS	This subset populates the drop-down on the serology results entry form
+RESPIRATORY SYNCYTIAL VIRUS GROUP, NOS	This subset populates the drop-down on the serology results entry form
+SIMIAN RHADINOVIRUS (RHESUS)	This subset populates the drop-down on the serology results entry form
+Simian varicella virus	This subset populates the drop-down on the serology results entry form
+SIV, NOS (STLV-III)	This subset populates the drop-down on the serology results entry form
+SPUMAVIRUS, NOS	This subset populates the drop-down on the serology results entry form
+SRV-1	This subset populates the drop-down on the serology results entry form
+SRV-2	This subset populates the drop-down on the serology results entry form
+SRV-4	This subset populates the drop-down on the serology results entry form
+SRV-5	This subset populates the drop-down on the serology results entry form
+SRV	This subset populates the drop-down on the serology results entry form
+STLV-I	This subset populates the drop-down on the serology results entry form
+SV-40 (SIMIAN PAPOVAVIRUS 40)	This subset populates the drop-down on the serology results entry form
+TUBERCULOSIS, NOS	This subset populates the drop-down on the serology results entry form
+TYPE D RETROVIRUS	This subset populates the drop-down on the serology results entry form
+VIRUS, NOS	This subset populates the drop-down on the serology results entry form
+HERPES B-VIRUS
+MEASLES
+SRV 1,2,3,4,5
+SIV
+STLV-1
+FOAMYVIRUS, GROUP
+MFIA AntiNEGATIVEIg
+MFIA HBV
+MFIA MV
+MFIA SIV
+MFIA SRV
+MFIA STLV
+SRV PCR
+COVID-Plex
+SRV 1,2,3,4,5 PCR
+HERPES B VIRUS PCR
+STLV-1 PCR

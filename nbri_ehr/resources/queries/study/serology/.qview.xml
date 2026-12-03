@@ -1,11 +1,20 @@
-<customView xmlns="http://labkey.org/data/xml/queryCustomView" canOverride="true">
-    <sorts>
-        <sort column="date" descending="true"/>
-    </sorts>
+<customView xmlns="http://labkey.org/data/xml/queryCustomView">
     <columns>
         <column name="Id"/>
         <column name="date"/>
-        <column name="lab"/>
-        <column name="type"/>
+        <column name="tissue"/>
+        <column name="method"/>
+        <column name="virus"/>
+        <column name="result"/>
+        <column name="numericresult"/>
+        <column name="units"/>
+        <column name="vendor"/>
+        <column name="performedby"/>
+        <column name="remark"/>
+        <column name="history"/>
+        <column name="QCState"/>
     </columns>
+    <sorts>
+        <sort column="Date" descending="true"/>
+    </sorts>
 </customView>
