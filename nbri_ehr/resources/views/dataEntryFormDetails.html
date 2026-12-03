@@ -14,7 +14,13 @@ Ext4.onReady(function(){
 
     var webpart = <%=webpartContext%>;
     var isNecropsy = formType === 'Necropsy Request' || formType === 'Necropsy' || formType === 'Necropsy Final';
-    Ext4.create(isNecropsy && taskId ? 'NBRI_EHR.panel.NecropsyReportPanel' : 'EHR.panel.DataEntryFormDetailsPanel', {
+    var panelClass = 'EHR.panel.DataEntryFormDetailsPanel';
+    if (formType === 'Labwork')
+        panelClass = 'NBRI_EHR.panel.LabResultsDataEntryFormDetailsPanel';
+    else if (isNecropsy && taskId)
+        panelClass = 'NBRI_EHR.panel.NecropsyReportPanel';
+
+    Ext4.create(panelClass, {
         taskId: taskId,
         requestId: requestId,
         formType: formType

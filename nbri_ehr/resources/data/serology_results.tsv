@@ -1,0 +1,5 @@
+value	sort_order
+NEGATIVE	1
+POSITIVE	2
+INDETERMINATE	3
+NA	4

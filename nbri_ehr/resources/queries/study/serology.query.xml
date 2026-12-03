@@ -3,21 +3,73 @@
         <tables xmlns="http://labkey.org/data/xml">
             <table tableName="serology" tableDbType="TABLE" useColumnOrder="true">
                 <tableUrl />
-                <insertUrl />
-                <importUrl />
-                <updateUrl />
-                <deleteUrl />
+                <tableTitle>Serology/Virology Results</tableTitle>
                 <columns>
-                    <column columnName="Id"/>
-                    <column columnName="date">
-                        <columnTitle>Date</columnTitle>
+                    <column columnName="Id" />
+                    <column columnName="date" />
+                    <column columnName="tissue">
+                        <columnTitle>Tissue</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>organ_tissue</fkTable>
+                            <fkColumnName>value</fkColumnName>
+                        </fk>
                     </column>
-                    <column columnName="lab">
-                        <columnTitle>Lab</columnTitle>
+                    <column columnName="virus">
+                        <columnTitle>Agent</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>agents</fkTable>
+                            <fkColumnName>value</fkColumnName>
+                        </fk>
                     </column>
-                    <column columnName="type">
-                        <columnTitle>Type</columnTitle>
+                    <column columnName="method">
+                        <columnTitle>Method</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>serologyMethod</fkTable>
+                            <fkColumnName>value</fkColumnName>
+<!--                            <fkDisplayColumnName useRawValue="true"/>-->
+                        </fk>
                     </column>
+                    <column columnName="result">
+                        <columnTitle>Result</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>serology_results</fkTable>
+                            <fkColumnName>value</fkColumnName>
+                        </fk>
+                        <conditionalFormats>
+                            <conditionalFormat>
+                                <filters>
+                                    <filter operator="eq" value="POSITIVE"/>
+                                </filters>
+                                <backgroundColor>FF7377</backgroundColor>
+                            </conditionalFormat>
+                        </conditionalFormats>
+                    </column>
+                    <column columnName="numericresult">
+                        <columnTitle>Numeric Result</columnTitle>
+                    </column>
+                    <column columnName="units">
+                        <columnTitle>Units</columnTitle>
+                        <displayWidth>60</displayWidth>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>lab_test_units</fkTable>
+                            <fkColumnName>units</fkColumnName>
+                        </fk>
+                    </column>
+                    <column columnName="qualifier">
+                        <columnTitle>Qualifier</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>serologyResultQualifier</fkTable>
+                            <fkColumnName>value</fkColumnName>
+                            <fkDisplayColumnName useRawValue="true"/>
+                        </fk>
+                    </column>
+                    <column columnName="vendor" />
                 </columns>
             </table>
         </tables>

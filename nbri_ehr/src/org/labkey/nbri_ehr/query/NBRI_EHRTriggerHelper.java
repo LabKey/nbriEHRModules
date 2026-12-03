@@ -101,6 +101,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class NBRI_EHRTriggerHelper
@@ -111,6 +112,8 @@ public class NBRI_EHRTriggerHelper
 
     // Orders whose end date a case close or reopen set in the keyed transaction; the case's form saves its stale copy of each one later in that transaction
     private static final Map<DbScope.Transaction, Set<String>> CASE_SET_ORDER_ENDS = Collections.synchronizedMap(new WeakHashMap<>());
+    // Reference ranges by container and animal; lab_test_range.js clears it when the ranges change
+    private static final Map<String, Map<String, Map<String, Object>>> LAB_RANGES = new ConcurrentHashMap<>();
     private final Map<String,Object> _cachedDrugFormulary = new HashMap<>();
     private final Map<String,String> _cachedObservationTypeCategories = new HashMap<>();
 
@@ -136,6 +139,24 @@ public class NBRI_EHRTriggerHelper
 
         _dateFormat = new SimpleDateFormat(LookAndFeelProperties.getInstance(_container).getDefaultDateFormat());
 
+    }
+
+    public void clearLabResultCache()
+    {
+        LAB_RANGES.clear();
+    }
+
+    /** @return the animal's reference range ({@code ref_range_min}, {@code ref_range_max}) for the test, or null if none is defined */
+    public @Nullable Map<String, Object> getLabResultsForId(String id, String test)
+    {
+        return LAB_RANGES.computeIfAbsent(_container.getId() + "|" + id, _ -> {
+            TableInfo ti = getTableInfo("study", "labRangesById");
+            SimpleFilter filter = new SimpleFilter(FieldKey.fromString("Id"), id);
+            Map<String, Map<String, Object>> ranges = new HashMap<>();
+            new TableSelector(ti, PageFlowUtil.set("Id", "test", "ref_range_min", "ref_range_max"), filter, null)
+                    .forEachMap(r -> ranges.put((String) r.get("test"), r));
+            return ranges;
+        }).get(test);
     }
 
     private TableInfo getTableInfo(String schemaName, String queryName)

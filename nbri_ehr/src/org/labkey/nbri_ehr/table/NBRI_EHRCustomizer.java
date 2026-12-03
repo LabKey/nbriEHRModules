@@ -179,6 +179,11 @@ public class NBRI_EHRCustomizer extends AbstractTableCustomizer
                 // remarks can hold commas
                 addDailyHealthEntryList(ti, "entryRemarks", "Remarks", "remark", "; ");
             }
+
+            if (matches(ti, "study", "serology"))
+            {
+                customizeSerology(ti);
+            }
         }
     }
 
@@ -209,6 +214,14 @@ public class NBRI_EHRCustomizer extends AbstractTableCustomizer
         col.setLabel(label);
         col.setUserEditable(false);
         ti.addColumn(col);
+    }
+
+    // The serology results upload supplies objectid
+    private void customizeSerology(AbstractTableInfo ti)
+    {
+        MutableColumnInfo objectId = ti.getMutableColumn("objectid");
+        if (objectId != null)
+            objectId.setUserEditable(true);
     }
 
     private void customizePairing(AbstractTableInfo ti)

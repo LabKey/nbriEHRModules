@@ -129,3 +129,19 @@ wound_status_behavior	Wound Status Behavior	value
 wound_status_clinical	Wound Status Clinical	value
 yes_no_order	Yes/No Values in Order	value
 yes_no_only	Yes/No Forced Selection	value
+antibiotics	Antibiotics	value
+antibioticSensitivityResult	Antibiotic Sensitivity Result	value
+clinpath_collection_method	Clinpath Collection Method	value
+clinpath_sampletype	Clinpath Sample Type	value
+clinpath_tissue	Clinpath Tissue	value
+clinpath_types	Clinpath Type	value
+microbiology_organism	Microbiology Organism	value
+microbiology_quantity	Microbiology Quantity	value
+parasitology_method	Parasitology Method	value
+parasitology_sample_type	Parasitology Sample Type	value
+serologyMethod	Serology Method	value
+serologyResultQualifier	Serology Result Qualifier	value
+serology_results	Serology Result Values	value
+urinalysis_qualitative_results	Urinalysis Qualitative Results	value
+agents	Agents	value
+organ_tissue	Organ Tissue	value
