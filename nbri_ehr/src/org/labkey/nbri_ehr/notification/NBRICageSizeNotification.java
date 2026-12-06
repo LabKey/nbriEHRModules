@@ -78,21 +78,21 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     @Override
     public @Nullable String getMessageBodyHTML(Container c, User u)
     {
-        Set<String> changedIds = getRecentlyChangedIds(c, u);
-        if (changedIds.isEmpty())
+        Set<String> ids = getIdsToReport(c, u);
+        if (ids != null && ids.isEmpty())
             return null;
 
         TableInfo ti = getStudySchema(c, u).getTable(OUT_OF_SIZE_QUERY);
         if (ti == null)
             throw new IllegalStateException("Expected '" + OUT_OF_SIZE_QUERY + "' query for the cage size notification");
 
-        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("Id"), changedIds, CompareType.IN);
+        SimpleFilter filter = ids == null ? null : new SimpleFilter(FieldKey.fromString("Id"), ids, CompareType.IN);
         TableSelector ts = new TableSelector(ti, filter, new Sort("sqFtSurplus"));
         if (!ts.exists())
             return null;
 
         StringBuilder sb = new StringBuilder();
-        sb.append("<p><b>Below is a list of animals that have had weight or housing changes in the past 24 hours and whose cage does not meet cage size requirements.</b></p>");
+        sb.append("<p><b>").append(getIntro()).append("</b></p>");
 
         sb.append("<table role=\"presentation\" style=\"border-collapse: collapse;\">");
         sb.append("<tr>");
@@ -140,7 +140,13 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
         return sb.toString();
     }
 
-    private Set<String> getRecentlyChangedIds(Container c, User u)
+    protected String getIntro()
+    {
+        return "Below is a list of animals that have had weight or housing changes in the past 24 hours and whose cage does not meet cage size requirements.";
+    }
+
+    /** @return the animals to check, or null to report every animal out of compliance */
+    protected @Nullable Set<String> getIdsToReport(Container c, User u)
     {
         Set<String> ids = new HashSet<>();
         Date since = new Date(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1));
