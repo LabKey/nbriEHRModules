@@ -30,13 +30,13 @@ public class SerologyDataSource extends AbstractDataSource
 
     public SerologyDataSource(Module module)
     {
-        super("study", "Serology", "Serology", "Serology", module);
+        super("study", "Serology", "Serology Results", "Serology", module);
     }
 
     @Override
     protected Set<String> getColumnNames()
     {
-        return PageFlowUtil.set("Id", "date", "type", "lab");
+        return PageFlowUtil.set("Id", "date", "tissue", "virus", "method", "result", "vendor");
     }
 
     @Override
@@ -44,14 +44,24 @@ public class SerologyDataSource extends AbstractDataSource
     {
         StringBuilder sb = new StringBuilder();
 
-        if (rs.hasColumn(FieldKey.fromString("type")) && rs.getObject("type") != null)
+        if (rs.hasColumn(FieldKey.fromString("tissue")) && rs.getObject("tissue") != null)
         {
-            addRow(sb, "Type", rs.getString("type"));
+            addRow(sb, "Tissue", rs.getString("tissue"));
         }
 
-        if (rs.hasColumn(FieldKey.fromString("lab")) && rs.getObject("lab") != null)
+        if (rs.hasColumn(FieldKey.fromString("virus")) && rs.getObject("virus") != null)
         {
-            addRow(sb, "Lab", rs.getString("lab"));
+            addRow(sb, "Agent", rs.getString("virus"));
+        }
+
+        if (rs.hasColumn(FieldKey.fromString("method")) && rs.getObject("method") != null)
+        {
+            addRow(sb, "Method", rs.getString("method"));
+        }
+
+        if (rs.hasColumn(FieldKey.fromString("result")) && rs.getObject("result") != null)
+        {
+            addRow(sb, "Result", rs.getString("result"));
         }
 
         return sb.toString();

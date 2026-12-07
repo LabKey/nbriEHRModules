@@ -10,9 +10,11 @@ EHR.model.DataModelManager.registerMetadata('Default', {
         },
         'Id/demographics/dam': {
             xtype: 'ehr-animalIdUpperField',
+            bulkAddAllowUnmatched: true,
         },
         'Id/demographics/sire': {
             xtype: 'ehr-animalIdUpperField',
+            bulkAddAllowUnmatched: true,
         },
         performedby: {
             hidden: false,
@@ -350,6 +352,159 @@ EHR.model.DataModelManager.registerMetadata('Default', {
                         }
                     }
                 }
+            }
+        },
+        'study.microbiology': {
+            tissue: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                }
+            },
+            organism: {
+                xtype: 'combo',
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                },
+                lookup: {
+                    columns: '*'
+                }
+            }
+        },
+        'study.parasitologyResults': {
+            organism: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                },
+                lookup: {
+                    columns: '*'
+                }
+            },
+            sampletype: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                }
+            },
+            method: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                }
+            },
+            units: {
+                label: 'Units'
+            }
+        },
+        'study.urinalysisResults': {
+            method: {
+                hidden: true
+            }
+        },
+        'study.serology': {
+            tissue: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                }
+            },
+            method: {
+                columnConfig: {
+                    width: 200,
+                }
+            },
+            virus: {
+                nullable: false,
+                allowBlank: false,
+                columnConfig: {
+                    width: 200,
+                }
+            },
+            units: {
+                columnConfig: {
+                    width: 200,
+                }
+            },
+            qualifier: {
+                columnConfig: {
+                    width: 200,
+                }
+            },
+            vendor: {
+                columnConfig: {
+                    width: 200,
+                }
+            }
+        },
+        'study.antibioticSensitivity': {
+            tissue: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                }
+            },
+            microbe: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                }
+            },
+            antibiotic: {
+                xtype: 'combo',
+                hidden: false,
+                editorConfig: {
+                    xtype: 'combo',
+                },
+                columnConfig: {
+                    width: 200,
+                    showLink: false
+                }
+            },
+            project: {
+                hidden: true
+            },
+            result: {
+                allowBlank: false
             }
         }
     }

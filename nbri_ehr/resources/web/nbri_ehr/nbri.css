@@ -5,3 +5,20 @@ label.form-panel-input-disabled {
     color: gray;
     opacity: 1 !important;
 }
+
+/* Lab result grid cells, matching the pivot reference range highlights */
+td.lab-test-ref-low {
+    background-color: #ADD8E6 !important;
+}
+
+td.lab-test-ref-high {
+    background-color: #FF7377 !important;
+}
+
+td.lab-test-ref-error {
+    background-color: #f29c8d !important;
+}
+
+td.lab-test-ref-unknown {
+    background-color: #FFFFC0 !important;
+}

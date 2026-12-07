@@ -1,0 +1,18 @@
+<query xmlns="http://labkey.org/data/xml/query">
+    <metadata>
+        <tables xmlns="http://labkey.org/data/xml">
+            <table tableName="labwork_services" tableDbType="TABLE">
+                <tableTitle>Labwork Panels</tableTitle>
+                <columns>
+                    <column columnName="tissue">
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>clinpath_tissue</fkTable>
+                            <fkColumnName>Value</fkColumnName>
+                        </fk>
+                    </column>
+                </columns>
+            </table>
+        </tables>
+    </metadata>
+</query>

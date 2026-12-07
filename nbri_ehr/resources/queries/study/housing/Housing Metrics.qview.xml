@@ -1,0 +1,29 @@
+<customView xmlns="http://labkey.org/data/xml/queryCustomView" label="Housing Metrics">
+    <columns>
+        <column name="Id"/>
+        <column name="date"/>
+        <column name="enddate"/>
+        <column name="room"/>
+        <column name="cage"/>
+        <column name="reason"/>
+        <column name="cage/cageRequirements/cage_type"/>
+        <column name="cage/cageRequirements/TotalAnimals"/>
+        <column name="cage/cageRequirements/cageSqFt"/>
+        <column name="cage/cageRequirements/sqFtPerAnimal"/>
+        <column name="cage/cageRequirements/animalsPerSqFt"/>
+        <column name="cage/cageRequirements/cageCuFt"/>
+        <column name="cage/cageRequirements/cuFtPerAnimal"/>
+        <column name="cage/cageRequirements/animalsPerCuFt"/>
+        <column name="cage/cageRequirements/totalRequiredSqFt"/>
+        <column name="cage/cageRequirements/sqFtSurplus"/>
+        <column name="cage/cageRequirements/maxRequiredHeight"/>
+        <column name="cage/cageRequirements/cageHeight"/>
+        <column name="cage/cageRequirements/heightSurplus"/>
+    </columns>
+    <filters>
+        <filter column="enddate" operator="isblank"/>
+    </filters>
+    <sorts>
+        <sort column="date" descending="true"/>
+    </sorts>
+</customView>

@@ -1,0 +1,23 @@
+<customView xmlns="http://labkey.org/data/xml/queryCustomView" label="Current Cage Sizes">
+    <columns>
+        <column name="Id"/>
+        <column name="MostRecentWeight"/>
+        <column name="DaysSinceWeight"/>
+        <column name="date"/>
+        <column name="room"/>
+        <column name="cage"/>
+        <column name="cage_type"/>
+        <column name="TotalAnimals"/>
+        <column name="totalRequiredSqFt"/>
+        <column name="cageSqFt"/>
+        <column name="sqFtSurplus"/>
+        <column name="maxRequiredHeight"/>
+        <column name="cageHeight"/>
+        <column name="heightSurplus"/>
+        <column name="cageCuFt"/>
+        <column name="cuFtPerAnimal"/>
+    </columns>
+    <sorts>
+        <sort column="sqFtSurplus" descending="false"/>
+    </sorts>
+</customView>
