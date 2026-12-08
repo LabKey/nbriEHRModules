@@ -58,6 +58,7 @@ import org.labkey.nbri_ehr.demographics.ActiveConceptionsDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ActiveFlagsDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ActiveGroupsDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ActiveTreatmentsDemographicsProvider;
+import org.labkey.nbri_ehr.demographics.AgeDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.CagematesDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.HousingDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.MostRecentBCSDemographicsProvider;
@@ -152,6 +153,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         ehrService.registerDemographicsProvider(new NecropsyStatusDemographicsProvider(this));
         ehrService.registerDemographicsProvider(new ActiveConceptionsDemographicsProvider(this));
         ehrService.registerDemographicsProvider(new MostRecentBCSDemographicsProvider(this));
+        ehrService.registerDemographicsProvider(new AgeDemographicsProvider(this));
 
         EHRService.get().registerHistoryDataSource(new AnimalGroupsDataSource(this));
         EHRService.get().registerHistoryDataSource(new AnimalGroupsEndDataSource(this));
