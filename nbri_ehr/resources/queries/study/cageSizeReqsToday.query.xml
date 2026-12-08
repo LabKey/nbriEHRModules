@@ -1,0 +1,85 @@
+<query xmlns="http://labkey.org/data/xml/query">
+    <metadata>
+        <tables xmlns="http://labkey.org/data/xml">
+            <table tableName="cageSizeReqsToday" tableDbType="NOT_IN_DB">
+                <tableTitle>Current Cage Size Requirements</tableTitle>
+                <columns>
+                    <column columnName="Id">
+                        <isKeyField>true</isKeyField>
+                    </column>
+                    <column columnName="MostRecentWeight">
+                        <columnTitle>Current Weight (kg)</columnTitle>
+                    </column>
+                    <column columnName="DaysSinceWeight">
+                        <columnTitle>Days Since Weight</columnTitle>
+                    </column>
+                    <column columnName="ReqSqFt">
+                        <columnTitle>Animal Required Area (sq ft)</columnTitle>
+                    </column>
+                    <column columnName="ReqHeight">
+                        <columnTitle>Animal Required Height (in)</columnTitle>
+                    </column>
+                    <column columnName="date">
+                        <columnTitle>In Date</columnTitle>
+                    </column>
+                    <column columnName="cage">
+                        <columnTitle>Location</columnTitle>
+                        <url>/nbri_ehr/cageDetails.view?room=${room}&amp;cage=${cage}&amp;</url>
+                    </column>
+                    <column columnName="room">
+                        <url>/nbri_ehr/cageDetails.view?room=${room}&amp;</url>
+                    </column>
+                    <column columnName="cage_type">
+                        <columnTitle>Cage Type</columnTitle>
+                    </column>
+                    <column columnName="TotalAnimals">
+                        <columnTitle>Total Animals in Cage</columnTitle>
+                    </column>
+                    <column columnName="totalRequiredSqFt">
+                        <columnTitle>Total Required Area (sq ft)</columnTitle>
+                    </column>
+                    <column columnName="cageSqFt">
+                        <columnTitle>Cage Area (sq ft)</columnTitle>
+                    </column>
+                    <column columnName="sqFtSurplus">
+                        <columnTitle>Area Surplus (sq ft)</columnTitle>
+                        <conditionalFormats>
+                            <conditionalFormat>
+                                <filters>
+                                    <filter operator="lt" value="0"/>
+                                </filters>
+                                <backgroundColor>FF7377</backgroundColor>
+                            </conditionalFormat>
+                        </conditionalFormats>
+                    </column>
+                    <column columnName="maxRequiredHeight">
+                        <columnTitle>Required Height (in)</columnTitle>
+                    </column>
+                    <column columnName="cageHeight">
+                        <columnTitle>Cage Height (in)</columnTitle>
+                    </column>
+                    <column columnName="cageCuFt">
+                        <columnTitle>Cage Volume (cu ft)</columnTitle>
+                    </column>
+                    <column columnName="cuFtPerAnimal">
+                        <columnTitle>Volume Per Animal (cu ft)</columnTitle>
+                    </column>
+                    <column columnName="heightSurplus">
+                        <columnTitle>Height Surplus (in)</columnTitle>
+                        <conditionalFormats>
+                            <conditionalFormat>
+                                <filters>
+                                    <filter operator="lt" value="0"/>
+                                </filters>
+                                <backgroundColor>FF7377</backgroundColor>
+                            </conditionalFormat>
+                        </conditionalFormats>
+                    </column>
+                    <column columnName="qcstate">
+                        <isHidden>true</isHidden>
+                    </column>
+                </columns>
+            </table>
+        </tables>
+    </metadata>
+</query>

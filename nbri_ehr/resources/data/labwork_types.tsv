@@ -1,0 +1,8 @@
+type	tableName
+Biochemistry	chemistry_tests
+Microbiology	microbiology_tests
+Hematology	hematology_tests
+Parasitology	parasitology_tests
+Misc Tests	misc_tests
+Urinalysis	urinalysis_tests
+Serology	serology

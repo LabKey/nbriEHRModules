@@ -1,0 +1,104 @@
+servicename	testname	sortorder	method	testfieldname
+Cardiac proBNP Test	proBNP			testid
+Campylobacter coli PCR	Campylobacter coli			organism
+Campylobacter jejuni PCR	Campylobacter jejuni			organism
+Clostridium difficile Toxin A and B PCR	Clostridium difficile Toxin A			organism
+Clostridium difficile Toxin A and B PCR	Clostridium difficile Toxin B			organism
+Coagulation panel	PLT			testid
+Coagulation panel	PT			testid
+Coagulation panel	PTT			testid
+Coagulation panel	C-Reactive Protein			testid
+COVID Test	COVID			testid
+Cryptosporidium spp PCR	Cryptosporidium spp 			organism
+CSF analysis (WBC count & differential)	WBC			testid
+CSF analysis (WBC count & differential)	NEUT%			testid
+CSF analysis (WBC count & differential)	LYMPH%			testid
+CSF Glucose	CSF Glucose			testid
+CSF Total Protein	CSF Total Protein			testid
+Dermatophyte PCR	Dermatophyte			testid
+Dermatophyte test medium culture	Dermatophyte			testid
+Fecal Occult Blood	Fecal Occult Blood			testid
+IDEXX Fluid Analysis	Fluid Specific Gravity			testid
+IDEXX Fluid Analysis	Fluid Volume			testid
+IDEXX Fluid Analysis	Fluid Appearance			testid
+IDEXX Fluid Analysis	Fluid RBC			testid
+IDEXX Fluid Analysis	Fluid NCC			testid
+IDEXX Fluid Analysis	Fluid Protein			testid
+iSTAT	NA			testid
+iSTAT	K			testid
+iSTAT	CL			testid
+iSTAT	iCa			testid
+iSTAT	TCO2			testid
+iSTAT	GLU			testid
+iSTAT	BUN			testid
+iSTAT	CREA			testid
+iSTAT	HCT			testid
+iSTAT	HGB			testid
+iSTAT	AnGap			testid
+CSF Analysis	CSF Specific Gravity			testid
+CSF Analysis	CSF Volume			testid
+CSF Analysis	CSF Appearance			testid
+CSF Analysis	CSF RBC			testid
+CSF Analysis	CSF NCC			testid
+CSF Analysis	CSF Protein			testid
+Body Cavity Effusion Fluid Analysis	FluidAppearance			testid
+Body Cavity Effusion Fluid Analysis	BileAcids			testid
+Body Cavity Effusion Fluid Analysis	FluidCholesterol			testid
+Body Cavity Effusion Fluid Analysis	FluidCreatinine			testid
+Body Cavity Effusion Fluid Analysis	FluidNCC			testid
+Body Cavity Effusion Fluid Analysis	FluidOther			testid
+Body Cavity Effusion Fluid Analysis	FluidProtein			testid
+Body Cavity Effusion Fluid Analysis	FluidRBC			testid
+Body Cavity Effusion Fluid Analysis	FluidSource			testid
+Body Cavity Effusion Fluid Analysis	FluidTriglyceride			testid
+Body Cavity Effusion Fluid Analysis	FluidVolume			testid
+Giardia PCR	Giardia			organism
+Helicobacter PCR	Helicobacter			organism
+IDEXX Macaque Basic Fecal PCR	Campylobacter coli			organism
+IDEXX Macaque Basic Fecal PCR	Campylobacter jejuni			organism
+IDEXX Macaque Basic Fecal PCR	Salmonella spp			organism
+IDEXX Macaque Basic Fecal PCR	Shigella spp			organism
+IDEXX Macaque Basic Fecal PCR	Yersinia enterocolitica			organism
+IDEXX Marmoset Basic Fecal PCR	Campylobacter coli			organism
+IDEXX Marmoset Basic Fecal PCR	Campylobacter jejuni			organism
+IDEXX Marmoset Basic Fecal PCR	Klebsiella pneumoniae			organism
+IDEXX Marmoset Basic Fecal PCR	Shigella spp			organism
+Microbio Fecal PCR	Salmonella spp			organism
+Microbio Fecal PCR	Shigella/EIEC			organism
+Microbio Fecal PCR	Campylobacter			organism
+Microbio Fecal PCR	Shiga-toxin producing E. coli			organism
+Microbio Fecal PCR	Yersinia enterocolitica			organism
+Microbio Fecal PCR	Vibrio			organism
+Microbio Fecal PCR	Enterotoxigenic E. coli			organism
+Microbio Fecal PCR	Plesiomonas shigelloides			organism
+Klebsiella pneumoniae PCR	Klebsiella pneumoniae			organism
+Lawsonia intracellularis PCR	Lawsonia intracellularis			organism
+Malaria Screen	Malaria			testid
+Salmonella spp PCR	Salmonella spp			organism
+Shigella spp PCR	Shigella spp			organism
+Streptococcus spp PCR	Streptococcus spp			organism
+Urinalysis	Color			testid
+Urinalysis	App			testid
+Urinalysis	SpecGrav			testid
+Urinalysis	pH			testid
+Urinalysis	Bili			testid
+Urinalysis	Glu			testid
+Urinalysis	Ket			testid
+Urinalysis	Prot			testid
+Urinalysis	Urobili			testid
+Urinalysis	Blood			testid
+Urinalysis	WBC			testid
+Urinalysis	RBC			testid
+Urinalysis	Epith			testid
+Urinalysis	Bact			testid
+Urinalysis	Crystals			testid
+Urinalysis	Casts			testid
+Urinalysis	Cast-1			testid
+Urinalysis	Cast-2			testid
+Yersinia enterocolitica PCR	Yersinia enterocolitica			organism
+4Dx Test- Canine	Anaplasma phagocytophilum/platys			testid
+4Dx Test- Canine	Ehrlichia canis/ewingii			testid
+4Dx Test- Canine	Heartworm			testid
+4Dx Test- Canine	Lyme			testid
+VRL	VRL
+Serology	Serology

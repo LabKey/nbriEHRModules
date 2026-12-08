@@ -1,0 +1,66 @@
+<query xmlns="http://labkey.org/data/xml/query">
+    <metadata>
+        <tables xmlns="http://labkey.org/data/xml">
+            <table tableName="parasitologyResults" tableDbType="TABLE" useColumnOrder="true">
+                <tableUrl />
+                <tableTitle>Parasitology Results</tableTitle>
+                <columns>
+                    <column columnName="Id" />
+                    <column columnName="date" />
+                    <column columnName="sampletype">
+                        <columnTitle>Sample Type</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>parasitology_sample_type</fkTable>
+                            <fkColumnName>value</fkColumnName>
+                        </fk>
+                    </column>
+                    <column columnName="organism">
+                        <columnTitle>Organism</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>parasitology_tests</fkTable>
+                            <fkColumnName>testid</fkColumnName>
+                        </fk>
+                    </column>
+                    <column columnName="method">
+                        <columnTitle>Method</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>parasitology_method</fkTable>
+                            <fkColumnName>value</fkColumnName>
+                        </fk>
+                    </column>
+                    <column columnName="result">
+                        <columnTitle>Result</columnTitle>
+                        <fk>
+                            <fkDbSchema>ehr_lookups</fkDbSchema>
+                            <fkTable>qualitative_results</fkTable>
+                            <fkColumnName>result</fkColumnName>
+                        </fk>
+                        <conditionalFormats>
+                            <conditionalFormat>
+                                <filters>
+                                    <filter operator="eq" value="Positive"/>
+                                </filters>
+                                <backgroundColor>FF7377</backgroundColor>
+                            </conditionalFormat>
+                        </conditionalFormats>
+                    </column>
+                    <column columnName="otherResult">
+                        <columnTitle>Other Result</columnTitle>
+                    </column>
+                    <column columnName="numericResult">
+                        <columnTitle>Numeric Result</columnTitle>
+                    </column>
+                    <column columnName="units">
+                        <columnTitle>Units</columnTitle>
+                    </column>
+                    <column columnName="lsid">
+                        <isHidden>true</isHidden>
+                    </column>
+                </columns>
+            </table>
+        </tables>
+    </metadata>
+</query>

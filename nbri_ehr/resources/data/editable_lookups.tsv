@@ -164,3 +164,30 @@ ehr_lookups	yes_no_only	Clinical	Yes/No Forced Selection	Must choose yes or no.
 nbri_ehr	dailyHealthCode	Clinical	Daily Health Codes	Barcode codes recorded in the daily health log, and the clinical observation each one creates.
 nbri_ehr	dailyHealthUrgentGroup	Clinical	Daily Health Urgent Groups	Named groups of daily health codes that need urgent attention.
 nbri_ehr	dailyHealthUrgentGroupCode	Clinical	Daily Health Urgent Group Codes	The codes in each daily health urgent group, in order.
+ehr_lookups	agents	Lab Results	Agents	Agents used in Serology/Virology lab results. Datasets: Serology/Virology Results (Virus). Forms: Lab Results (Serology > Virus).
+ehr_lookups	antibiotics	Lab Results	Antibiotics	Datasets: Antibiotic Sensitivity (Antibiotic). Forms: Lab Results (Antibiotic Sensitivity > Antibiotic).
+ehr_lookups	antibioticSensitivityResult	Lab Results	Antibiotic Sensitivity Results	Datasets: Antibiotic Sensitivity (Result). Forms: Lab Results (Antibiotic Sensitivity > Result).
+ehr_lookups	chemistry_tests	Lab Results	Chemistry Tests	Datasets: Chemistry Results (Test Id). Forms: Lab Results (Biochemistry > Test Id).
+ehr_lookups	clinpath_collection_method	Lab Results	Clinical Pathology Collection Methods	Datasets: Clinpath Runs (Collection Method). Forms: Lab Results (Work-Up > Collection Method).
+ehr_lookups	clinpath_sampletype	Lab Results	Clinical Sample Type	Datasets: Clinpath Runs (Sample Type).
+ehr_lookups	clinpath_tissue	Lab Results	Clinical Tissue Types	Datasets: Clinpath Runs (Tissue); Microbiology Results (Tissue). Forms: Lab Results (Microbiology > Tissue; Work-Up > Tissue).
+ehr_lookups	clinpath_types	Lab Results	Clinical Types	Datasets: Clinpath Runs (Category). Forms: Lab Results (Work-Up > Category).
+ehr_lookups	hematology_tests	Lab Results	Hematology Tests	Datasets: Hematology Results (Test Id). Forms: Lab Results (Hematology > Test Id).
+ehr_lookups	lab_test_range	Lab Results	Lab Test Ranges	Used in lab results.
+ehr_lookups	lab_tests	Lab Results	Lab Tests	Used in lab results.
+ehr_lookups	labwork_panels	Lab Results	Labwork Panel Tests	Used in lab results.
+ehr_lookups	labwork_services	Lab Results	Labwork Panels	Datasets: Clinpath Runs (Panel). Forms: Lab Results (Work-Up > Panel).
+ehr_lookups	labwork_types	Lab Results	Labwork Types	Used in lab results.
+ehr_lookups	microbiology_tests	Lab Results	Microbiology Tests	Datasets: Microbiology Results (Organism). Forms: Lab Results (Microbiology > Organism).
+ehr_lookups	misc_tests	Lab Results	Misc Tests	Datasets: Misc Tests (Test Id). Forms: Lab Results (Misc Tests > Test Id).
+ehr_lookups	microbiology_organism	Lab Results	Microbiology Organism	Datasets: Antibiotic Sensitivity (Microbe). Forms: Lab Results (Antibiotic Sensitivity > Microbe).
+ehr_lookups	microbiology_quantity	Lab Results	Microbiology Quantity	Used in microbiology lab results.
+ehr_lookups	organ_tissue	Lab Results	Organ/Tissue	Datasets: Antibiotic Sensitivity (Tissue); Serology/Virology Results (Tissue). Forms: Lab Results (Antibiotic Sensitivity > Tissue; Serology > Tissue).
+ehr_lookups	parasitology_method	Lab Results	Parasitology Method	Datasets: Parasitology Results (Method). Forms: Lab Results (Parasitology > Method).
+ehr_lookups	parasitology_sample_type	Lab Results	Parasitology Sample Type	Datasets: Parasitology Results (Sample Type). Forms: Lab Results (Parasitology > Sample Type).
+ehr_lookups	parasitology_tests	Lab Results	Parasitology Tests	Datasets: Parasitology Results (Organism). Forms: Lab Results (Parasitology > Organism).
+ehr_lookups	serologyMethod	Lab Results	Serology Methods	Datasets: Serology/Virology Results (Method). Forms: Lab Results (Serology > Method).
+ehr_lookups	serologyResultQualifier	Lab Results	Serology Result Qualifiers	Datasets: Serology/Virology Results (Qualifier). Forms: Lab Results (Serology > Qualifier).
+ehr_lookups	serology_results	Lab Results	Serology Result Values	Datasets: Serology/Virology Results (Result). Forms: Lab Results (Serology > Result).
+ehr_lookups	urinalysis_qualitative_results	Lab Results	Urinalysis Qualitative Results	Datasets: Urinalysis Results (Qualitative Result). Forms: Lab Results (Urinalysis > Qualitative Result).
+ehr_lookups	urinalysis_tests	Lab Results	Urinalysis Tests	Datasets: Urinalysis Results (Test Id). Forms: Lab Results (Urinalysis > Test Id).
