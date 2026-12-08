@@ -3878,23 +3878,19 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         waitForText("Cage Volume (cu ft)", "Area Surplus (sq ft)", "Height Surplus (in)");
 
         log("Verifying the daily notification lists animals changed today whose cage is out of compliance");
-        assertCageSizeNotification(CAGE_SIZE_NOTIFICATION, "Cage Size Alert");
+        assertCageSizeNotification(CAGE_SIZE_NOTIFICATION, "Cage Size Alert",
+                "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight or housing changes in the past 24 hours.");
 
         log("Verifying the weekly notification lists animals whose cage is out of compliance");
-        assertCageSizeNotification(WEEKLY_CAGE_SIZE_NOTIFICATION, "Weekly Cage Size Report");
+        assertCageSizeNotification(WEEKLY_CAGE_SIZE_NOTIFICATION, "Weekly Cage Size Report",
+                "Below is a list of all animals whose cage does not meet cage size requirements.");
     }
 
-    private void assertCageSizeNotification(String notification, String subject)
+    private void assertCageSizeNotification(String notification, String subject, String intro)
     {
         enableNotification(notification);
-        // re-enabling the recorder clears the messages already captured, so only this send is found
-        enableEmailRecorder();
-        NotificationAdminPage.beginAt(this, getContainerPath()).clickManuallyTriggerEmail(notification);
-        goToModule("Dumbster");
-        waitForTextWithRefresh(WAIT_FOR_PAGE + WAIT_FOR_JAVASCRIPT, subject);
-        EmailRecordTable notifications = new EmailRecordTable(this);
-        notifications.clickMessage(notifications.getMessageWithSubjectContaining(subject));
-        String body = notifications.getMessageWithSubjectContaining(subject).getBody();
+        String body = sendNotification(notification, subject);
+        Assert.assertTrue(subject + " is missing its intro: " + body, body.contains(intro));
         for (String animalId : List.of(CAGE_SIZE_ADULT, CAGE_SIZE_TALL))
             Assert.assertTrue(subject + " is missing " + animalId + ": " + body, body.contains(animalId));
         for (String animalId : List.of(CAGE_SIZE_FALLBACK, CAGE_SIZE_NO_HEIGHT))
