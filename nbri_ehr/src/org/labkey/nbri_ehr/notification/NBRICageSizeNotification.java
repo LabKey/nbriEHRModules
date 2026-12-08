@@ -41,6 +41,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
 {
     private static final String OUT_OF_SIZE_QUERY = "cageSizeReqsOOS";
     private static final String HIGHLIGHT_STYLE = "background-color:#FF7377";
+    private static final String NO_ANIMALS_OUT_OF_COMPLIANCE = "No Animals Out of Cage Size Compliance";
 
     public NBRICageSizeNotification(Module owner)
     {
@@ -78,16 +79,19 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     }
 
     @Override
-    public @Nullable String getMessageBodyHTML(Container c, User u)
+    public String getMessageBodyHTML(Container c, User u)
     {
-        Set<String> ids = getIdsToReport(c, u);
-        if (ids != null && ids.isEmpty())
-            return null;
+        String reportURL = AppProps.getInstance().getBaseServerUrl() +
+                AppProps.getInstance().getContextPath() +
+                c.getPath() +
+                "/ehr-animalHistory.view#inputType:none&showReport:0&activeReport:cageReqs";
+        String reportLink = "<p><a href=\"" + reportURL + "\">View cage size requirements for all animals</a></p>";
 
+        Set<String> ids = getIdsToReport(c, u);
         SimpleFilter filter = ids == null ? null : new SimpleFilter(FieldKey.fromString("Id"), ids, CompareType.IN);
         TableSelector ts = new TableSelector(getOutOfSizeTable(c, u), filter, new Sort("sqFtSurplus"));
-        if (!ts.exists())
-            return null;
+        if ((ids != null && ids.isEmpty()) || !ts.exists())
+            return "<p><b>" + NO_ANIMALS_OUT_OF_COMPLIANCE + "</b></p>" + reportLink;
 
         StringBuilder sb = new StringBuilder();
         sb.append("<p><b>").append(getIntro()).append("</b></p>");
@@ -127,11 +131,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
         }
         sb.append("</table>");
 
-        String reportURL = AppProps.getInstance().getBaseServerUrl() +
-                AppProps.getInstance().getContextPath() +
-                c.getPath() +
-                "/ehr-animalHistory.view#inputType:none&showReport:0&activeReport:cageReqs";
-        sb.append("<br/><p><a href=\"").append(reportURL).append("\">View cage size requirements for all animals</a></p>");
+        sb.append("<br/>").append(reportLink);
         sb.append("<p style=\"font-size:x-small;\">* Required area is the sum of each cage occupant's minimum floor area for its weight. Area surplus is the cage type's floor area minus the required area. Infants under 6 months and animals with no recorded weight are not counted.</p>");
         sb.append("<p style=\"font-size:x-small;\">** Required height is the minimum height for the heaviest occupant. Height surplus is the height of a single cage unit minus the required height, so cages with vertical access may be flagged while still providing adequate space.</p>");
 
