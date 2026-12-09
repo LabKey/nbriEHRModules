@@ -26,7 +26,6 @@ Ext4.define('NBRI_EHR.panel.DailyHealthEntryPanel', {
 
         this.callParent(arguments);
 
-        // the date field relays its date and time parts' change events, which carry the part rather than the field
         Ext4.Array.forEach(this.ENTRY_FIELDS, function(name){
             var field = this.getForm().findField(name);
             this.mon(field, 'change', function(){
