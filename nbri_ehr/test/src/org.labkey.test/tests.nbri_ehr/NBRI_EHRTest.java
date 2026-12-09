@@ -115,6 +115,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     private static final String PROTOCOL_EXPIRATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIProtocolExpirationNotification";
     private static final String DAILY_HEALTH_URGENT_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDailyHealthUrgentNotification";
     private static final String CAGE_SIZE_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRICageSizeNotification";
+    private static final String WEEKLY_CAGE_SIZE_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIWeeklyCageSizeNotification";
     private static final String PROTOCOL_EXPIRATION_SUBJECT = "Protocols expiring in the next 30 days";
     private static final String DATA_VALIDATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDataValidationNotification";
     private static final String DATA_VALIDATION_SUBJECT = "Data Validation Notification";
@@ -3877,20 +3878,24 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         beginAt(WebTestHelper.buildURL("nbri_ehr", getContainerPath(), "cageDetails", Map.of("room", room, "cage", quadCage)));
         waitForText("Cage Volume (cu ft)", "Area Surplus (sq ft)", "Height Surplus (in)");
 
-        log("Verifying the notification lists animals changed today whose cage is out of compliance");
-        enableNotification(CAGE_SIZE_NOTIFICATION);
-        // re-enabling the recorder clears the messages already captured, so only this send is found
-        enableEmailRecorder();
-        NotificationAdminPage.beginAt(this, getContainerPath()).clickManuallyTriggerEmail(CAGE_SIZE_NOTIFICATION);
-        goToModule("Dumbster");
-        waitForTextWithRefresh(WAIT_FOR_PAGE + WAIT_FOR_JAVASCRIPT, "Cage Size Alert");
-        EmailRecordTable notifications = new EmailRecordTable(this);
-        notifications.clickMessage(notifications.getMessageWithSubjectContaining("Cage Size Alert"));
-        String body = notifications.getMessageWithSubjectContaining("Cage Size Alert").getBody();
+        log("Verifying the daily notification lists animals changed today whose cage is out of compliance");
+        assertCageSizeNotification(CAGE_SIZE_NOTIFICATION, "Cage Size Alert",
+                "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight or housing changes in the past 24 hours.");
+
+        log("Verifying the weekly notification lists animals whose cage is out of compliance");
+        assertCageSizeNotification(WEEKLY_CAGE_SIZE_NOTIFICATION, "Weekly Cage Size Report",
+                "Below is a list of all animals whose cage does not meet cage size requirements.");
+    }
+
+    private void assertCageSizeNotification(String notification, String subject, String intro)
+    {
+        enableNotification(notification);
+        String body = sendNotification(notification, subject);
+        Assert.assertTrue(subject + " is missing its intro: " + body, body.contains(intro));
         for (String animalId : List.of(CAGE_SIZE_ADULT, CAGE_SIZE_TALL))
-            Assert.assertTrue("Notification is missing " + animalId + ": " + body, body.contains(animalId));
+            Assert.assertTrue(subject + " is missing " + animalId + ": " + body, body.contains(animalId));
         for (String animalId : List.of(CAGE_SIZE_FALLBACK, CAGE_SIZE_NO_HEIGHT))
-            Assert.assertFalse("Notification listed compliant " + animalId + ": " + body, body.contains(animalId));
+            Assert.assertFalse(subject + " listed compliant " + animalId + ": " + body, body.contains(animalId));
     }
 
     private void insertWeights(Map<String, Number> weights)
