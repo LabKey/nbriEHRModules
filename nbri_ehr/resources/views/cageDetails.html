@@ -36,13 +36,20 @@
             detailFilterArray.push(LABKEY.Filter.create('location', LABKEY.ActionURL.getParameter('cage'), LABKEY.Filter.Types.EQUAL));
         }
 
+        var cageColumns = 'cage,room,room/building,room/building/area,indoor_outdoor,cage_type,' +
+                'cageRequirements/cageSqFt,cageRequirements/cageHeight,cageRequirements/TotalAnimals,' +
+                'cageRequirements/sqFtPerAnimal,cageRequirements/animalsPerSqFt,' +
+                'cageRequirements/cageCuFt,cageRequirements/cuFtPerAnimal,cageRequirements/animalsPerCuFt,' +
+                'cageRequirements/totalRequiredSqFt,cageRequirements/sqFtSurplus,' +
+                'cageRequirements/maxRequiredHeight,cageRequirements/heightSurplus';
+
         if (LABKEY.ActionURL.getParameter('cage')){
             Ext4.create('LDK.panel.DetailsPanel', {
                 store: {
                     schemaName: 'ehr_lookups',
                     queryName: 'cage',
                     filterArray: detailFilterArray,
-                    columns: 'cage,room,room/building,room/building/area,outdoor',
+                    columns: cageColumns,
                 },
                 title: 'Cage Details',
                 renderTo: 'cageDetails_' + webpart.wrapperDivId,
@@ -56,7 +63,7 @@
                 queryName: 'cage',
                 filterArray: detailFilterArray,
                 sort: 'cage',
-                columns: 'cage,room,room/building,room/building/area,outdoor',
+                columns: cageColumns,
             }).render('cageDetails_' + webpart.wrapperDivId);
         }
 

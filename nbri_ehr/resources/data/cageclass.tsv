@@ -1,8 +1,9 @@
-requirementset	low	high	sqft
-AAALAC Guide	0	0.99	2.1
-AWA	0.99	1.5	3
-AWA, AAALAC Guide	1.5	3	3
-AWA, AAALAC Guide	3	10	4.3
-AWA, AAALAC Guide	10	15	6
-AWA, AAALAC Guide	15	20	8
-AAALAC Guide	20	25	10
+requirementset	low	high	sqft	height
+AAALAC Guide	0	0.99	2.1	30
+AWA	0.99	1.5	3	30
+AWA, AAALAC Guide	1.5	3	3	30
+AWA, AAALAC Guide	3	10	4.3	30
+AWA, AAALAC Guide	10	15	6	32
+AWA, AAALAC Guide	15	20	8	36
+AAALAC Guide	20	25	10	46
+AWA	25	100	25.1	84

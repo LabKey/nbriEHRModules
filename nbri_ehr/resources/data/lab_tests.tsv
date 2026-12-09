@@ -1,0 +1,210 @@
+type	testid	name	units	alertOnAbnormal	alertOnAny	includeInPanel	sort_order	aliases	importUnitMultiplier
+Hematology	Anisocytosis	Anisocytosis		TRUE	FALSE	TRUE		Anisocytosis
+Hematology	ARC	Absolute Reticulocyte (K/uL)	K/uL	TRUE	FALSE	TRUE	21	Absolute Reticulocyte (K/uL)
+Hematology	BAND#	Bands		TRUE	FALSE	TRUE	3	Band (/uL)
+Hematology	BAND%	Bands		TRUE	FALSE	TRUE	3	Band (%)
+Hematology	BASO#	Basophil	K/uL	TRUE	FALSE	TRUE	20	Basophil (/uL)	0.001
+Hematology	BASO%	Basophils	%	TRUE	FALSE	TRUE	7	Basophils (%)
+Hematology	EOS#	Eosinophil	K/uL	TRUE	FALSE	TRUE	19	Eosinophil (/uL)	0.001
+Hematology	EOS%	Eosinophils	%	TRUE	FALSE	TRUE	6	Eosinophils (%)
+Hematology	GLOB	Globulin	g/dL	TRUE	FALSE	FALSE		
+Hematology	GLUC	Glucose		TRUE	FALSE	FALSE		
+Hematology	HB	Heinz Bodies	%	TRUE	FALSE	TRUE	8	Heinz bodies
+Hematology	HCT	Hematocrit	%	TRUE	FALSE	TRUE	8	HCT (%)
+Hematology	HFR	HFR	%	TRUE	FALSE	TRUE		HFR (%)
+Hematology	HGB	Hemoglobin	g/dL	TRUE	FALSE	TRUE	9	HGB (g/dL)
+Hematology	Hypochromic RBC	Hypochromic RBC		TRUE	FALSE	FALSE		
+Hematology	IRF	Immature Reticulocyte Fraction		TRUE	FALSE	TRUE		IRF (%)
+Hematology	LFR	LFR		TRUE	FALSE	TRUE		LFR (%)
+Hematology	LUC	Large unstained cells		TRUE	FALSE	FALSE		
+Hematology	LYMPH#	Lymphocyte	K/uL	TRUE	FALSE	TRUE	17	Lymphocyte (/uL)	0.001
+Hematology	LYMPH%	Lymphocytes	%	TRUE	FALSE	TRUE	4	Lymphocytes (%)
+Hematology	Macrocytic RBC	Macrocytic RBC		TRUE	FALSE	FALSE		
+Hematology	MCH	Mean Corpuscular Hemoglobin	picograms	TRUE	FALSE	TRUE	12	MCH (pg)
+Hematology	MCHC	Mean Corpuscular Hemoglobin Concentration	g/dL	TRUE	FALSE	TRUE	13	MCHC (g/dL)
+Hematology	MCV	Mean Corpuscular Volume	fL	TRUE	FALSE	TRUE	11	MCV (fL)
+Hematology	MCV-I	Mean Corpuscular Volume Index	fL	TRUE	FALSE	TRUE	11	MCV-I (fL)
+Hematology	MCV-O	MCV-O	fL	TRUE	FALSE	TRUE	11	MCV-O (fL)
+Hematology	METAMYELO	Metamyelocytes	%	TRUE	FALSE	TRUE		Metamyelocyte (%)
+Hematology	METAMYELO#	Metamyelocytes	K/uL	TRUE	FALSE	TRUE		Metamyelocyte (/uL)
+Hematology	MFR	MFR	%	TRUE	FALSE	TRUE		MFR (%)
+Hematology	Microcytic RBC	Microcytic RBC		TRUE	FALSE	FALSE		
+Hematology	MONO#	Monocyte	K/uL	TRUE	FALSE	TRUE	18	Monocyte (/uL)	0.001
+Hematology	MONO%	Monocytes	%	TRUE	FALSE	TRUE	5	Monocytes (%)
+Hematology	MPMN	Neutrophils		TRUE	FALSE	FALSE		
+Hematology	MPV	Mean platelet volume	fL	TRUE	FALSE	FALSE		MPV (fL)
+Hematology	MPV-O	MPV-O	fL	TRUE	FALSE	FALSE		MPV-O (fL)
+Hematology	MPV-I	MPV-I	fL	TRUE	FALSE	FALSE		MPV-I (fL)
+Hematology	MYELO	Myelocytes	%	TRUE	FALSE	TRUE		Myelocyte (%)
+Hematology	MYELO#	Myelocytes	K/uL	TRUE	FALSE	TRUE		Myelocyte (/uL)	0.001
+Hematology	NEUT#	Neutrophil	K/uL	TRUE	FALSE	TRUE	16	Neutrophil (/uL)	0.001
+Hematology	NEUT%	Neutrophils	%	TRUE	FALSE	TRUE	2	Neutrophil (%)
+Hematology	NRBC	Nucleated red blood cells		TRUE	FALSE	TRUE		Nucleated RBC (/100 WBC)
+Hematology	P-LCR	Platelet - LCR	%	TRUE	FALSE	TRUE		P-LCR (%)
+Hematology	P-LCR/M	P-LCR/M	%	TRUE	FALSE	TRUE		P-LCR/M
+Hematology	PCT	Platelet Crit	%	TRUE	FALSE	TRUE		PCT (%)
+Hematology	PCV	Packed cell volume	%	TRUE	FALSE	TRUE		
+Hematology	PDW	Platelet Distribution Width	fL	TRUE	FALSE	TRUE		PDW (fL)
+Hematology	PLT	Platelet Count	K/uL	TRUE	FALSE	TRUE	15	Platelet Count (K/uL)
+Hematology	PLT EST	Platelet estimate		TRUE	FALSE	TRUE	15	Platelet estimate
+Hematology	PLT THR	Thrombocytes	K/uL	TRUE	FALSE	TRUE	15	Thrombocytes
+Hematology	PLT-I	PLT-I	K/uL	TRUE	FALSE	TRUE	15	PLT-I (K/uL)
+Hematology	PLT-O	PLT-O	K/uL	TRUE	FALSE	TRUE	15	PLT-O (K/uL)
+Hematology	POIK	Poikilocytosis		TRUE	FALSE	TRUE	15	Poikilocytosis
+Hematology	Polychromasia RBC	Polychromasia RBC		TRUE	FALSE	TRUE		Polychromasia
+Hematology	PROMYELO#	Promyelocyte	K/uL	TRUE	FALSE	TRUE	10	Promyelocyte (/uL)
+Hematology	PROMYELO%	Promyelocyte	%	TRUE	FALSE	TRUE	10	Promyelocyte (%)
+Hematology	RBC	Red Blood Cells	M/uL	TRUE	FALSE	TRUE	10	RBC (M/uL)
+Hematology	RBC-I	Red Blood Cell Indices	M/uL	TRUE	FALSE	TRUE	11	RBC-I (M/uL)
+Hematology	RBC-O	RBC-O	M/uL	TRUE	FALSE	TRUE		RBC-O (M/uL)
+Hematology	RBC-X	RBC-X	ch	TRUE	FALSE	TRUE		RBC-X (ch)
+Hematology	RDW		%	TRUE	FALSE	FALSE		
+Hematology	RDW-SD	Red Cell Distribution Width SD	fL	TRUE	FALSE	TRUE		RDW-SD (fL)
+Hematology	RDW-CV	Red Cell Distribution Width CV	%	TRUE	FALSE	TRUE		RDW-CV (%)
+Hematology	RDW	RDW	%	TRUE	FALSE	FALSE		
+Hematology	RETIC	Reticulocytes	%	TRUE	FALSE	TRUE	14	Reticulocyte (%)
+Hematology	SEDRate	Sedimentation rate		TRUE	FALSE	FALSE		
+Hematology	TP	Total protein		TRUE	FALSE	FALSE		
+Hematology	WBC	White Blood Cells	K/uL	TRUE	FALSE	TRUE	1	WBC (K/uL)
+Hematology	HEMREMARKS	HEM Remarks		TRUE	FALSE	FALSE		HEM Remarks
+Biochemistry	A/G Ratio	Albumin Globulin Ratio		TRUE	FALSE	TRUE		ALB/GLOB ratio
+Biochemistry	A/P	Albumin/Protein Ratio		TRUE	FALSE	FALSE		
+Biochemistry	ALB	Albumin	g/dL	TRUE	FALSE	TRUE	2	Albumin (g/dL)
+Biochemistry	ALKP	Alkaline Phosphatase	U/L	TRUE	FALSE	TRUE	3	ALP (U/L)
+Biochemistry	ALT	Alanine Transaminase	U/L	TRUE	FALSE	TRUE	4	ALT (U/L)
+Biochemistry	Amyl	Amylase		TRUE	FALSE	TRUE	23	
+Biochemistry	AST	Aspartate Transaminase	U/L	TRUE	FALSE	TRUE	5	AST (U/L)
+Biochemistry	B/C	BUN/Creatinine Ratio	ratio	TRUE	FALSE	FALSE		BUN/Creatinine Ratio
+Biochemistry	BUN	Blood Urea Nitrogen	mg/dL	TRUE	FALSE	TRUE	9	BUN (mg/dL)
+Biochemistry	Ca	Calcium	mg/dL	TRUE	FALSE	TRUE	14	Calcium (mg/dL)
+Biochemistry	"Ca, ionized"	"Calcium, ionized"	mg/dL	TRUE	FALSE	TRUE		
+Biochemistry	CHOL	Cholesterol	mg/dL	TRUE	FALSE	TRUE	18	Cholesterol (mg/dL)
+Biochemistry	CL	Chloride	mmol/L	TRUE	FALSE	TRUE	13	Chloride (mmol/L)
+Biochemistry	CPK	Creatine phosphokinase	U/L	TRUE	FALSE	TRUE		Creatine kinase (U/L)
+Biochemistry	CREA	Creatinine	mg/dL	TRUE	FALSE	TRUE	10	Creatinine (mg/dL)
+Biochemistry	DBIL	Direct Bilirubin	mg/dL	TRUE	FALSE	FALSE		
+Biochemistry	Fe	Iron	ug/dL	TRUE	FALSE	TRUE	17	
+Biochemistry	GGT	Gamma-glutamyltransferase	U/L	TRUE	FALSE	TRUE	6	GGT (U/L)
+Biochemistry	Glob	Globulin	g/dL	TRUE	FALSE	TRUE		Globulin (g/dL)
+Biochemistry	GLU	Glucose	mg/dL	TRUE	FALSE	TRUE	8	Glucose (mg/dL)
+Biochemistry	HDL	High-Density Lipoprotein	mg/dL	TRUE	FALSE	TRUE	21	
+Biochemistry	HGB	Hemoglobin	g/dL	TRUE	FALSE	FALSE		
+Biochemistry	K	Potassium	mmol/L	TRUE	FALSE	TRUE	11	Potassium (mmol/L)
+Biochemistry	LDH	Lactate dehydrogenase	U/L	TRUE	FALSE	TRUE	19
+Biochemistry	LDL	Low-Density Lipoprotein	mg/dL	TRUE	FALSE	TRUE	20	
+Biochemistry	LDL/HDL	LDL/HDL Ratio		TRUE	FALSE	FALSE		
+Biochemistry	Lip	Lipase		TRUE	FALSE	FALSE		
+Biochemistry	MG	Magnesium	mg/dL	TRUE	FALSE	TRUE	15
+Biochemistry	NA	Sodium	mmol/L	TRUE	FALSE	TRUE	12	Sodium (mmol/L)
+Biochemistry	AnGap	Anion Gap	mmol/L	TRUE	FALSE	TRUE	17	Sodium (mmol/L)
+Biochemistry	iCa	Ionized Calcium	mmol/L	TRUE	FALSE	TRUE	18
+Biochemistry	HCT	Hematocrit	%	TRUE	FALSE	TRUE	19
+Biochemistry	NA/K	Sodium Potassium Ratio		TRUE	FALSE	TRUE		NA/K Ratio
+Biochemistry	PHOS	Phosphorus	mg/dL	TRUE	FALSE	TRUE	16	Phosphorus (mg/dL)
+Biochemistry	CB	Conjugated Bilirubin	mg/dL	TRUE	FALSE	TRUE	7	Bilirubin - Conjugated (mg/dL)
+Biochemistry	UB	Unconjugated Bilirubin	mg/dL	TRUE	FALSE	TRUE	7	Bilirubin - Unconjugated (mg/dL)
+Biochemistry	TBIL	Total Bilirubin	mg/dL	TRUE	FALSE	TRUE	7	Total Bilirubin (mg/dL)
+Biochemistry	TP	Total Protein	g/dL	TRUE	FALSE	TRUE	1	Total Protein (g/dL)
+Biochemistry	TRIG	Triglyceride	mg/dL	TRUE	FALSE	TRUE	22	Triglycerides (mg/dL)
+Biochemistry	UA	Uric Acid	mg/dL	TRUE	FALSE	FALSE		
+Biochemistry	VLDL/CHOL	VLDL/Cholesterol Ratio		TRUE	FALSE	FALSE		
+Biochemistry	TCO2	Bicarbonate TCO2	mmol/L	TRUE	FALSE	TRUE		Bicarbonate TCO2 (mmol/L)
+Biochemistry	HI	Hemolysis Index		TRUE	FALSE	TRUE		Hemolysis Index
+Biochemistry	LI	Lipemia Index		TRUE	FALSE	TRUE		Lipemia Index
+Biochemistry	CHEMREMARKS	CHEM Remarks		TRUE	FALSE	FALSE		CHEM Remarks
+Misc Tests	Cardiac proBNP Test	Cardiac proBNP Test		TRUE	FALSE	TRUE		Cardiac proBNP Test
+Misc Tests	PLT	PLT		TRUE	FALSE	TRUE		PLT
+Misc Tests	PT	PT		TRUE	FALSE	TRUE		PT
+Misc Tests	PTT	PTT		TRUE	FALSE	TRUE		PTT
+Misc Tests	C-Reactive Protein	C-Reactive Protein		TRUE	FALSE	TRUE		C-Reactive Protein
+Misc Tests	COVID	COVID		TRUE	FALSE	TRUE		COVID
+Misc Tests	WBC	WBC		TRUE	FALSE	TRUE		WBC
+Misc Tests	NEUT%	NEUT%		TRUE	FALSE	TRUE		NEUT%
+Misc Tests	LYMPH%	LYMPH%		TRUE	FALSE	TRUE		LYMPH%
+Misc Tests	CSF Glucose	CSF Glucose		TRUE	FALSE	TRUE		CSF Glucose
+Misc Tests	CSF Total Protein	CSF Total Protein		TRUE	FALSE	TRUE		CSF Total Protein
+Misc Tests	Dermatophyte	Dermatophyte		TRUE	FALSE	TRUE		Dermatophyte
+Misc Tests	Fecal Occult Blood	Fecal Occult Blood		TRUE	FALSE	TRUE		Fecal Occult Blood
+Misc Tests	Malaria	Malaria		TRUE	FALSE	TRUE		Malaria
+Misc Tests	Anaplasma phagocytophilum/platys	Anaplasma phagocytophilum/platys		TRUE	FALSE	TRUE		Anaplasma phagocytophilum/platys
+Misc Tests	Ehrlichia canis/ewingii	Ehrlichia canis/ewingii		TRUE	FALSE	TRUE		Ehrlichia canis/ewingii
+Misc Tests	Heartworm	Heartworm		TRUE	FALSE	TRUE		Heartworm
+Misc Tests	Lyme	Lyme		TRUE	FALSE	TRUE		Lyme
+Misc Tests	Fluid Specific Gravity	Fluid Specific Gravity		TRUE	FALSE	TRUE		Specific Gravity- Fluid
+Misc Tests	Fluid Volume	Fluid Volume	mL	TRUE	FALSE	TRUE		Volume (/mL)
+Misc Tests	Fluid Appearance	Fluid Appearance		TRUE	FALSE	TRUE		Appearance
+Misc Tests	Fluid RBC	Fluid RBC	cells/uL	TRUE	FALSE	TRUE		RBC (cells/uL)
+Misc Tests	Fluid NCC	Fluid Nucleated Cell Count	cells/uL	TRUE	FALSE	TRUE		Nucleated Cell Count (cells/uL)
+Misc Tests	Fluid Protein	Fluid Protein	g/dL	TRUE	FALSE	TRUE		Protein (g/dL)
+Misc Tests	CSF Specific Gravity	CSF Specific Gravity		TRUE	FALSE	TRUE		Specific Gravity
+Misc Tests	CSF Volume	CSF Volume	mL	TRUE	FALSE	TRUE		Volume (/mL)1
+Misc Tests	CSF Appearance	CSF Appearance		TRUE	FALSE	TRUE		Appearance1
+Misc Tests	CSF RBC	CSF RBC	cells/uL	TRUE	FALSE	TRUE		RBC (cells/uL)1
+Misc Tests	CSF NCC	CSF Nucleated Cell Count	cells/uL	TRUE	FALSE	TRUE		Nucleated Cell Count (cells/uL)1
+Misc Tests	CSF Protein	CSF Protein	mg/dL	TRUE	FALSE	TRUE		Protein (mg/dL)
+Misc Tests	Fluid Other	Fluid Other		TRUE	FALSE	TRUE		Other
+Misc Tests	BileAcids	Bile Acids		TRUE	FALSE	TRUE		Bile Acids
+Misc Tests	FluidCholesterol	Cholesterol		TRUE	FALSE	TRUE		Cholesterol
+Misc Tests	FluidCreatinine	Creatinine		TRUE	FALSE	TRUE		Creatinine
+Misc Tests	FluidSource	Source		TRUE	FALSE	TRUE		Source
+Misc Tests	FluidTriglyceride	Triglyceride		TRUE	FALSE	TRUE		Triglyceride
+Urinalysis	App	Appearance	no units	TRUE	FALSE	TRUE	2
+Urinalysis	Bact	Bacteria	no units	TRUE	FALSE	TRUE	14	
+Urinalysis	Bili	Bilirubin	no units	TRUE	FALSE	TRUE	5	
+Urinalysis	Blood	Blood	no units	TRUE	FALSE	TRUE	10	
+Urinalysis	Cast-1	Cast Type 1	plpf	TRUE	FALSE	TRUE	17	
+Urinalysis	Cast-2	Cast Type 2	plpf	TRUE	FALSE	TRUE	18	
+Urinalysis	Casts	Casts	plpf	TRUE	FALSE	TRUE	16	
+Urinalysis	Color	Color	no units	TRUE	FALSE	TRUE	1	
+Urinalysis	Crystals	Crystals	phpf	TRUE	FALSE	TRUE	15	
+Urinalysis	Epith	Epith	phpf	TRUE	FALSE	TRUE	13	
+Urinalysis	Glu	Glucose	no units	TRUE	FALSE	TRUE	6	
+Urinalysis	Ket	Ketone	no units	TRUE	FALSE	TRUE	7	
+Urinalysis	Other	Other	no units	TRUE	FALSE	FALSE		
+Urinalysis	pH	pH	no units	TRUE	FALSE	TRUE	4	
+Urinalysis	Prot	Protein	no units	TRUE	FALSE	TRUE	8	
+Urinalysis	RBC	RBC	phpf	TRUE	FALSE	TRUE	12	
+Urinalysis	SpecGrav	Specific Gravity	no units	TRUE	FALSE	TRUE	3	
+Urinalysis	Urobili	Urobilinogen	mg/dL	TRUE	FALSE	TRUE	9	
+Urinalysis	WBC	WBC	phpf	TRUE	FALSE	TRUE	11	
+Urinalysis	Volume	Volume	mL	TRUE	FALSE	TRUE		
+Urinalysis	Clarify	Clarify		TRUE	FALSE	TRUE		
+Urinalysis	Mucus	Mucus		TRUE	FALSE	TRUE		
+Serology/Virology	HERPES B-VIRUS	HERPES B-VIRUS		TRUE	FALSE	TRUE		
+Serology/Virology	MEASLES	MEASLES		TRUE	FALSE	TRUE		
+Serology/Virology	"SRV 1,2,3,4,5"	"SRV 1,2,3,4,5"		TRUE	FALSE	TRUE		
+Serology/Virology	SIV	SIV		TRUE	FALSE	TRUE		
+Serology/Virology	STLV-1	STLV-1		TRUE	FALSE	TRUE		
+Parasitology	Balantidium coli	Balantidium coli		TRUE	FALSE	TRUE		Balantidium coli
+Parasitology	Blastocystis hominus	Blastocystis hominus		TRUE	FALSE	TRUE		Blastocystis hominus
+Parasitology	Capillaria	Capillaria		TRUE	FALSE	TRUE		Capillaria sp.
+Parasitology	Chilomastix mesnili	Chilomastix mesnili		TRUE	FALSE	TRUE		Chilomastix mesnili
+Parasitology	E. histolytica/E. dispar	E. histolytica/E. dispar		TRUE	FALSE	TRUE		E. histolytica/E. dispar
+Parasitology	Endolimax nana	Endolimax nana		TRUE	FALSE	TRUE		Endolimax nana
+Parasitology	Entameoba histolytica	Entameoba histolytica		TRUE	FALSE	TRUE		Entameoba histolytica
+Parasitology	Entamoeba coli	Entamoeba coli		TRUE	FALSE	TRUE		Entamoeba coli
+Parasitology	Entamoeba dispar	Entamoeba dispar		TRUE	FALSE	TRUE		Entamoeba dispar
+Parasitology	Entamoeba hartmanni	Entamoeba hartmanni		TRUE	FALSE	TRUE		Entamoeba hartmanni
+Parasitology	Giardia	Giardia		TRUE	FALSE	TRUE		Giardia sp.
+Parasitology	hookworm ova	hookworm ova		TRUE	FALSE	TRUE		hookworm ova
+Parasitology	Oesophagum	Oesophagum		TRUE	FALSE	TRUE		Oesophagum sp.
+Parasitology	Trichuris trichiura	Trichuris trichiura		TRUE	FALSE	TRUE		Trichuris trichiura
+Parasitology	Iodamoeba buetschlii	Iodamoeba buetschlii		TRUE	FALSE	TRUE		Iodamoebabuetschlii
+Microbiology	Giardia	Giardia		TRUE	FALSE	TRUE		Giardia spp.
+Microbiology	Campylobacter coli	Campylobacter coli		TRUE	FALSE	TRUE		Campylobacter coli
+Microbiology	Campylobacter jejuni	Campylobacter jejuni		TRUE	FALSE	TRUE		Campylobacter jejuni
+Microbiology	Clostridium difficile Toxin A	Clostridium difficile Toxin A		TRUE	FALSE	TRUE		Clostridium difficile Toxin A
+Microbiology	Clostridium difficile Toxin B	Clostridium difficile Toxin B		TRUE	FALSE	TRUE		Clostridium difficile Toxin B
+Microbiology	Cryptosporidium	Cryptosporidium		TRUE	FALSE	TRUE		Cryptosporidium spp
+Microbiology	Klebsiella pneumoniae	Klebsiella pneumoniae		TRUE	FALSE	TRUE		Klebsiella pneumoniae
+Microbiology	Salmonella spp	Salmonella spp		TRUE	FALSE	TRUE		Salmonella spp.
+Microbiology	Shigella spp	Shigella spp		TRUE	FALSE	TRUE		Shigella spp.
+Microbiology	Yersinia enterocolitica	Yersinia enterocolitica		TRUE	FALSE	TRUE		Yersinia enterocolitica
+Microbiology	Helicobacter	Helicobacter		TRUE	FALSE	TRUE		Helicobacter
+Microbiology	Shigella/EIEC	Shigella/EIEC		TRUE	FALSE	TRUE		Shigella/EIEC
+Microbiology	Shiga-toxin producing E. coli	Shiga-toxin producing E. coli		TRUE	FALSE	TRUE		Shiga-toxin producing E. coli
+Microbiology	Vibrio	Vibrio		TRUE	FALSE	TRUE		Vibrio
+Microbiology	Enterotoxigenic E. coli	Enterotoxigenic E. coli		TRUE	FALSE	TRUE		Enterotoxigenic E. coli
+Microbiology	Plesiomonas shigelloides	Plesiomonas shigelloides		TRUE	FALSE	TRUE		Plesiomonas shigelloides
+Microbiology	Lawsonia intracellularis	Lawsonia intracellularis		TRUE	FALSE	TRUE		Lawsonia intracellularis
+Microbiology	Streptococcus spp	Streptococcus spp		TRUE	FALSE	TRUE		Streptococcus spp

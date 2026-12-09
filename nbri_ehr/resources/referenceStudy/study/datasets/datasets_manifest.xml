@@ -49,5 +49,12 @@
         <dataset name="preliminaryDiagnoses" id="1056" category="Pathology" type="Standard"/>
         <dataset name="finalDiagnoses" id="1057" category="Pathology" type="Standard"/>
         <dataset name="dailyHealthLog" id="1058" category="Clinical" type="Standard"/>
+        <dataset name="clinpathRuns" id="1059" category="ClinPath" type="Standard"/>
+        <dataset name="hematologyResults" id="1060" category="ClinPath" type="Standard"/>
+        <dataset name="urinalysisResults" id="1046" category="ClinPath" type="Standard"/>
+        <dataset name="microbiology" id="1044" category="ClinPath" type="Standard"/>
+        <dataset name="parasitologyResults" id="1047" category="ClinPath" type="Standard"/>
+        <dataset name="antibioticSensitivity" id="1048" category="ClinPath" type="Standard"/>
+        <dataset name="miscTests" id="1045" category="ClinPath" type="Standard"/>
     </datasets>
 </datasets>
