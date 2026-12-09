@@ -167,10 +167,11 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
         toSet['calculated_status'] = '<span ' + (statusVal !== 'Alive' ? 'style="background-color:yellow"' : '') + '>'
                 + LABKEY.Utils.encodeHtml(statusVal) + '</span>';
 
-        toSet['species'] = LABKEY.Utils.encodeHtml(row.getSpeciesCommonName());
+        var speciesCode = row.getSpecies();
+        toSet['species'] = LABKEY.Utils.encodeHtml((speciesCode ? '[' + speciesCode + '] ' : '') + (row.getSpeciesCommonName() || ''));
         toSet['geographic_origin'] = LABKEY.Utils.encodeHtml(row.getGeographicOrigin());
         toSet['gender'] = LABKEY.Utils.encodeHtml(row.getGender());
-        toSet['age'] = LABKEY.Utils.encodeHtml(row.getAgeInYearsAndDays());
+        toSet['age'] = LABKEY.Utils.encodeHtml(row.getData()['Id/age/yearsAndMonthsAndDays']);
         toSet['source'] = LABKEY.Utils.encodeHtml(row.getSourceRecord());
 
         var location;
@@ -181,11 +182,7 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
                 location +=  LABKEY.Utils.encodeHtml(housingRow[0]?.['location']);
 
             if (location){
-                if (this.showLocationDuration && housingRow[0].date){
-                    var date = LDK.ConvertUtils.parseDate(housingRow[0].date);
-                    if (date)
-                        location += ' (' + Ext4.Date.format(date, LABKEY.extDefaultDateFormat) + ')';
-                }
+                location += this.formatStartDate(housingRow[0].date);
             }
         }
 
@@ -243,7 +240,7 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
         if (results){
             Ext4.each(results, function(row){
                 if (row['project/name']) {
-                    values.push(LABKEY.Utils.encodeHtml(row['project/name']));
+                    values.push(LABKEY.Utils.encodeHtml(row['project/name']) + this.formatStartDate(row['date']));
                 }
             }, this);
         }
@@ -261,11 +258,16 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
                 if (record['protocol/InvestigatorId/lastName']) {
                     val += ' - ' + LABKEY.Utils.encodeHtml(record['protocol/InvestigatorId/lastName']);
                 }
-                values.push(val);
-            });
+                values.push(val + this.formatStartDate(record['date']));
+            }, this);
         }
 
         toSet['protocolAssignment'] = values.length > 0 ? values.join('<br/>') : 'None';
+    },
+
+    formatStartDate: function(value){
+        var date = this.showLocationDuration && value ? LDK.ConvertUtils.parseDate(value) : null;
+        return date ? ' (' + Ext4.Date.format(date, LABKEY.extDefaultDateFormat) + ')' : '';
     },
 
     appendRoommateResults: function(toSet, results, id){

@@ -72,6 +72,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -173,9 +174,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     private static final String ROOMLESS_CAGE = cageLocation("R1", ROOMLESS_CAGE_NAME);
     private static final String[] ROOMLESS_ANIMALS = {"CAGE0001", "CAGE0002"};
 
-    // Housed by testSnapshotShowsFullLocation against its own animal, so a sibling test relocating a shared one
-    // cannot change what the snapshot reports.
-    private static final String[] LOCATION_ANIMALS = {"LOC0001"};
+    // Given its own housing and protocol and project assignments by testSnapshotDemographicsFormat, so a sibling test
+    // changing a shared animal cannot change what the snapshot reports.
+    private static final String[] SNAPSHOT_ANIMALS = {"SNAP0001"};
 
     // Housed by testHousingTransferLocationColumns in different cages, so switching the row's Id must change the
     // current location it shows.
@@ -3937,18 +3938,32 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     }
 
     @Test
-    public void testSnapshotShowsFullLocation() throws Exception
+    public void testSnapshotDemographicsFormat() throws Exception
     {
-        createAliveAnimals(LOCATION_ANIMALS);
+        String animalId = SNAPSHOT_ANIMALS[0];
+        LocalDate today = LocalDate.now();
+        // Born on the first of a month so no field of the age borrows from another
+        LocalDate birth = today.minusYears(2).minusMonths(3).withDayOfMonth(1);
+        LocalDate assigned = today.minusDays(10);
+        Date assignedDate = Date.from(assigned.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-        log("Housing an animal against a cage location");
-        houseAnimals(LOCATION_ANIMALS, CAGE_IN_R1);
+        createAliveAnimals(SNAPSHOT_ANIMALS, Date.from(birth.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        houseAnimals(SNAPSHOT_ANIMALS, CAGE_IN_R1);
+        getApiHelper().deleteAllRecords("study", "protocolAssignment", new Filter("Id", animalId));
+        getApiHelper().deleteAllRecords("study", "Assignment", new Filter("Id", animalId));
+        saveRows("protocolAssignment", new String[]{"Id", "date", "enddate", "protocol", "performedby"},
+                new Object[][]{{animalId, assignedDate, null, PROTOCOL_ID, 1004}});
+        saveRows("Assignment", new String[]{"Id", "date", "enddate", "project", "performedby"},
+                new Object[][]{{animalId, assignedDate, null, PROTOCOL_PROJECT_ID, 1004}});
 
-        log("Verifying Animal Details reports the room-qualified location rather than the bare cage");
-        // The panel appends the housing date, so the location is a prefix of the field rather than the whole of it.
-        String location = getSnapshotFieldValue(LOCATION_ANIMALS[0], "Location");
-        Assert.assertTrue("Animal Details reported an unexpected location: " + location,
-                location.startsWith(CAGE_IN_R1));
+        log("Verifying Animal Details formats location, species, age, and assignment start dates");
+        String startDate = " (" + assigned.format(_dateFormat) + ")";
+        assertEquals("Wrong location", CAGE_IN_R1 + " (" + today.format(_dateFormat) + ")", getSnapshotFieldValue(animalId, "Location"));
+        Period age = Period.between(birth, today);
+        assertEquals("Wrong species", "[MMU] Rhesus Macaque", getSnapshotFieldValue(animalId, "Species"));
+        assertEquals("Wrong age", String.format("%02d:%02d:%02d", age.getYears(), age.getMonths(), age.getDays()), getSnapshotFieldValue(animalId, "Age"));
+        assertEquals("Wrong protocol", PROTOCOL_ID + " - " + INVES_LAST_NAME + startDate, getSnapshotFieldValue(animalId, "Protocol"));
+        assertEquals("Wrong project", PROTOCOL_PROJECT_ID + startDate, getSnapshotFieldValue(animalId, "Project"));
     }
 
     @Test
