@@ -65,4 +65,4 @@ FROM
     GROUP BY b.id, b.date, b.runId, b.collectionmethod, b.qcstate
     ) grp
 
-  ON pvt.id = grp.id AND pvt.date = grp.date  AND pvt.runId = grp.runId AND pvt.collectionmethod = grp.collectionmethod
+  ON pvt.id = grp.id AND pvt.date = grp.date  AND pvt.runId = grp.runId AND (pvt.collectionmethod = grp.collectionmethod OR (pvt.collectionmethod IS NULL AND grp.collectionmethod IS NULL))
