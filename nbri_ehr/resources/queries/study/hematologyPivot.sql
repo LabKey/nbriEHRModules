@@ -80,4 +80,4 @@ FROM (
 
 GROUP BY b.id, b.date, b.runId, b.method, b.performedby, b.reviewedBy, b.qcstate) grp
 
-ON pvt.id = grp.id AND pvt.date = grp.date AND pvt.runID = grp.runId AND pvt.method = grp.method AND pvt.performedby = grp.performedby
+ON pvt.id = grp.id AND pvt.date = grp.date AND pvt.runID = grp.runId AND (pvt.method = grp.method OR (pvt.method IS NULL AND grp.method IS NULL)) AND (pvt.performedby = grp.performedby OR (pvt.performedby IS NULL AND grp.performedby IS NULL))

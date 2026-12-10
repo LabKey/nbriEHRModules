@@ -4,9 +4,6 @@
             <table tableName="urinalysisPivot" tableDbType="TABLE">
                 <javaCustomizer class="org.labkey.api.ehr.table.LabResultsPivotCustomizer">
                     <properties>
-                        <property name="highColor">E3170D</property>
-                        <property name="lowColor">FBEC5D</property>
-                        <property name="noRangeColor"/>
                         <property name="noRangeText">None defined for this species and sex</property>
                     </properties>
                 </javaCustomizer>
