@@ -18,5 +18,5 @@ SELECT
   b.taskid
 FROM study."Urinalysis Results" b
 
-WHERE (b.testId.includeInPanel = false or b.testId.includeInPanel IS NULL) and b.qcstate.publicdata = true
+WHERE (b.testId.includeInPanel = false or b.testId.includeInPanel IS NULL)
 
