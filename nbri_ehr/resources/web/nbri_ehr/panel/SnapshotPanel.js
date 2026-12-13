@@ -24,18 +24,15 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
             var displayField = this.down('displayfield[name=flags]');
             if (displayField && displayField.getEl()) {
 
-                var anchor = displayField.getEl('nbriFlagsLink');
+                // The flags div is re-rendered on every load, so listen on the field and match the div per click
+                displayField.getEl().on('click', function(e) {
+                    var flagsEl = e.getTarget('#nbriFlagsLink', null, true);
+                    if (!flagsEl || !this.subjectId || e.getTarget('a.nbri-flag-value-link'))
+                        return;
 
-                if (anchor) {
-                    var anchorEl = Ext4.get(anchor);
-                    anchorEl.on('click', function(e) {
-                        if (e.getTarget('a.nbri-flag-value-link'))
-                            return;
-
-                        e.preventDefault();
-                        NBRI_EHR.Utils.showFlagPopup(this.subjectId, anchorEl);
-                    }, this);
-                }
+                    e.preventDefault();
+                    NBRI_EHR.Utils.showFlagPopup(this.subjectId, flagsEl);
+                }, this);
 
                 // Native title tooltips wait about a second before showing, and that delay can't be shortened
                 var tip = Ext4.create('Ext.tip.ToolTip', {
@@ -237,7 +234,8 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
                     schemaName: 'study',
                     'query.queryName': 'flags',
                     'query.flag~eq': code,
-                    'query.isActive~eq': true
+                    'query.isActive~eq': true,
+                    'query.qcstate/publicData~eq': true
                 });
                 valuesByCategory[category][code] = '<a class="nbri-flag-value-link" href="' + url + '" target="_blank"' + style + descriptionAttr + '>' + LABKEY.Utils.encodeHtml(code) + '</a>';
             }, this);
@@ -264,7 +262,8 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
     },
 
     getFlagDisplayValue: function(row) {
-        return row['flag/value'];
+        // Fall back to the raw code when the flag_values lookup doesn't resolve
+        return row['flag/value'] || row['flag'];
     },
 
     appendAssignments: function(toSet, results){
