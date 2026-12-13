@@ -1,4 +1,15 @@
 <customView xmlns="http://labkey.org/data/xml/queryCustomView" canOverride="true">
+    <columns>
+        <column name="Id"/>
+        <column name="Id/dataset/demographics/species">
+            <properties>
+                <property name="columnTitle" value="species"/>
+            </properties>
+        </column>
+        <column name="Category"/>
+        <column name="date"/>
+        <column name="Year"/>
+    </columns>
     <sorts>
         <sort column="date" descending="true"/>
     </sorts>
