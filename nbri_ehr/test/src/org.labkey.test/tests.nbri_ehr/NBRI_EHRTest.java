@@ -3363,6 +3363,185 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
                 "Shipped", getCalculatedStatus(animalId));
     }
 
+    @Test
+    public void testDeathDeleteReopensClosedRecords() throws Exception
+    {
+        String animalId = "RO9001";
+        LocalDateTime deathDate = closingEventDate();
+        createAnimalWithOpenRecords(animalId, deathDate);
+
+        log("Recording the death");
+        insertDeath(animalId, deathDate);
+        assertOpenRecordsEndedOn(animalId, deathDate);
+
+        log("Deleting the death");
+        getApiHelper().deleteAllRecords("study", "deaths", new Filter("Id", animalId));
+        assertOpenRecordsReopened(animalId, deathDate);
+        assertEquals("Deleting the only death should leave the animal Alive", "Alive", getCalculatedStatus(animalId));
+    }
+
+    @Test
+    public void testDepartureDeleteReopensClosedRecords() throws Exception
+    {
+        String animalId = "RO9002";
+        LocalDateTime departureDate = closingEventDate();
+        createAnimalWithOpenRecords(animalId, departureDate);
+
+        log("Recording the departure");
+        insertDeparture(animalId, departureDate);
+        assertOpenRecordsEndedOn(animalId, departureDate);
+        assertEquals("Animal should be Shipped while the departure exists", "Shipped", getCalculatedStatus(animalId));
+
+        log("Deleting the departure");
+        getApiHelper().deleteAllRecords("study", "departure", new Filter("Id", animalId));
+        assertOpenRecordsReopened(animalId, departureDate);
+        assertEquals("Deleting the only departure should leave the animal Alive", "Alive", getCalculatedStatus(animalId));
+    }
+
+    // the re-arrival opened new records, so reopening the departed ones would leave the animal in two places at once
+    @Test
+    public void testDepartureDeleteAfterRearrivalLeavesRecordsClosed() throws Exception
+    {
+        String animalId = "RO9003";
+        LocalDateTime departureDate = closingEventDate();
+        createAnimalWithOpenRecords(animalId, departureDate);
+
+        log("Departing the animal, then re-arriving it with new housing");
+        insertDeparture(animalId, departureDate);
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), arrivalInsert(PROTOCOL_ID, EHRQCState.COMPLETED, true, null, animalId), getExtraContext());
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), presenceInsert("housing", animalId, LocalDateTime.now()), getExtraContext());
+
+        log("Deleting the departure");
+        getApiHelper().deleteAllRecords("study", "departure", new Filter("Id", animalId));
+        assertOpenRecordsEndedOn(animalId, departureDate);
+        assertEquals("The re-arrival's housing should be the only current housing", 1,
+                countRows("housing", new Filter("Id", animalId), new Filter("enddate", null, Filter.Operator.ISBLANK)));
+    }
+
+    @Test
+    public void testDeathDeleteButtonWarnsAboutNecropsyData() throws Exception
+    {
+        String animalId = "RO9004";
+        LocalDateTime deathDate = closingEventDate();
+        createAnimalWithOpenRecords(animalId, deathDate);
+        insertDeath(animalId, deathDate);
+
+        log("Recording tissue disposition, which deleting the death leaves behind");
+        InsertRowsCommand tissue = new InsertRowsCommand("study", "tissueDisposition");
+        tissue.addRow(Map.of("Id", animalId, "date", deathDate.plusHours(2), "QCStateLabel", EHRQCState.COMPLETED.label, "performedby", 1004));
+        tissue.execute(getApiHelper().getConnection(), getContainerPath());
+
+        beginAt(WebTestHelper.buildURL("query", getContainerPath(), "executeQuery",
+                Map.of("schemaName", "study", "query.queryName", "deaths", "query.Id~eq", animalId)));
+        DataRegionTable deaths = DataRegionTable.findDataRegion(this);
+
+        log("Verify the delete confirmation lists the necropsy data, and canceling keeps the death");
+        deaths.checkCheckbox(0);
+        deaths.clickHeaderButton("Delete");
+        String warning = cancelAlert();
+        Assert.assertTrue("Delete confirmation does not warn about the reopened records: " + warning,
+                warning.contains("records closed on this date will be reopened"));
+        Assert.assertTrue("Delete confirmation does not list the necropsy data: " + warning,
+                warning.contains("will NOT be removed") && warning.contains(animalId + ": Tissue Disposition"));
+        assertEquals("Canceling the delete removed the death", 1, countRows("deaths", new Filter("Id", animalId)));
+
+        log("Confirming the delete");
+        deaths.clickHeaderButton("Delete");
+        deaths.doAndWaitForUpdate(this::acceptAlert);
+        assertEquals("Confirming the delete did not remove the death", 0, countRows("deaths", new Filter("Id", animalId)));
+        assertEquals("Deleting the death should leave the necropsy data", 1, countRows("tissueDisposition", new Filter("Id", animalId)));
+        assertOpenRecordsReopened(animalId, deathDate);
+    }
+
+    private static final List<String> RECORDS_CLOSED_BY_DEATH_OR_DEPARTURE = List.of("housing", "assignment", "protocolAssignment", "animal_group_members");
+
+    // reopening matches the end date to the event's exact time, so keep it free of sub-second noise
+    private LocalDateTime closingEventDate()
+    {
+        return LocalDateTime.now().minusDays(10).withHour(10).withMinute(0).withSecond(0).withNano(0);
+    }
+
+    private LocalDateTime openRecordsStart(LocalDateTime eventDate)
+    {
+        return eventDate.minusDays(20);
+    }
+
+    /** Opens the records a death or departure closes, plus housing that ended earlier and must stay ended. */
+    private void createAnimalWithOpenRecords(String animalId, LocalDateTime eventDate) throws IOException, CommandException
+    {
+        LocalDateTime earlierHousing = eventDate.minusDays(40);
+        LocalDateTime birth = eventDate.minusYears(2);
+        createPresenceTestAnimal(animalId, birth);
+        // the shared status recalc needs a birth or arrival record to call the animal Alive once its death or departure is gone
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareInsertCommand("study", "birth", "lsid",
+                new String[]{"Id", "date", "gender", "QCStateLabel", "performedby"},
+                new Object[][]{{animalId, birth, getFemale(), EHRQCState.COMPLETED.label, 1004}}
+        ), getExtraContext());
+        assertEquals("Animal should start out Alive", "Alive", getCalculatedStatus(animalId));
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareInsertCommand("study", "housing", "lsid",
+                new String[]{"Id", "date", "enddate", "cage", "QCStateLabel", "performedby"},
+                new Object[][]{{animalId, earlierHousing, earlierHousing.plusDays(10), CAGE_IN_R2, EHRQCState.COMPLETED.label, 1004}}
+        ), getExtraContext());
+        for (String queryName : RECORDS_CLOSED_BY_DEATH_OR_DEPARTURE)
+            getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), presenceInsert(queryName, animalId, openRecordsStart(eventDate)), getExtraContext());
+
+        assertOpenRecordsReopened(animalId, eventDate);
+    }
+
+    private void insertDeath(String animalId, LocalDateTime date)
+    {
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareInsertCommand("study", "deaths", "lsid",
+                new String[]{"Id", "date", "QCStateLabel", "performedby"},
+                new Object[][]{{animalId, date, EHRQCState.COMPLETED.label, 1004}}
+        ), getExtraContext());
+    }
+
+    private void insertDeparture(String animalId, LocalDateTime date)
+    {
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareInsertCommand("study", "departure", "lsid",
+                new String[]{"Id", "date", "destination", "QCStateLabel", "performedby"},
+                new Object[][]{{animalId, date, "ORPRC", EHRQCState.COMPLETED.label, 1004}}
+        ), getExtraContext());
+    }
+
+    private void assertOpenRecordsEndedOn(String animalId, LocalDateTime eventDate) throws IOException, CommandException
+    {
+        for (String queryName : RECORDS_CLOSED_BY_DEATH_OR_DEPARTURE)
+        {
+            assertEquals("study." + queryName + " should end on the event date", eventDate.format(_dateFormat),
+                    getEndDay(queryName, animalId, openRecordsStart(eventDate)));
+        }
+        assertEarlierHousingUntouched(animalId, eventDate);
+    }
+
+    private void assertOpenRecordsReopened(String animalId, LocalDateTime eventDate) throws IOException, CommandException
+    {
+        for (String queryName : RECORDS_CLOSED_BY_DEATH_OR_DEPARTURE)
+            Assert.assertNull("study." + queryName + " should be open", getEndDay(queryName, animalId, openRecordsStart(eventDate)));
+        assertEarlierHousingUntouched(animalId, eventDate);
+    }
+
+    private void assertEarlierHousingUntouched(String animalId, LocalDateTime eventDate) throws IOException, CommandException
+    {
+        assertEquals("Housing that ended before the event should keep its end date", eventDate.minusDays(30).format(_dateFormat),
+                getEndDay("housing", animalId, eventDate.minusDays(40)));
+    }
+
+    /** @return the end day of the animal's one record in the dataset that started on the given day, or null while it is open */
+    private String getEndDay(String queryName, String animalId, LocalDateTime start) throws IOException, CommandException
+    {
+        SelectRowsCommand select = new SelectRowsCommand("study", queryName);
+        select.setColumns(List.of("Id", "date", "enddate"));
+        select.addFilter(new Filter("Id", animalId));
+        String startDay = start.format(_dateFormat);
+        List<Map<String, Object>> rows = select.execute(getApiHelper().getConnection(), getContainerPath()).getRows().stream()
+                .filter(row -> startDay.equals(toDay(row.get("date"))))
+                .toList();
+
+        assertEquals("Expected one study." + queryName + " record for " + animalId + " starting " + startDay, 1, rows.size());
+        return toDay(rows.getFirst().get("enddate"));
+    }
+
     private static final Map<String, String> PRESENCE_CHECKED_RECORDS = Map.of(
             "protocolAssignment", "Protocol assignment",
             "assignment", "Project assignment",
