@@ -392,6 +392,50 @@ public class NBRI_EHRTriggerHelper
         return false;
     }
 
+    /**
+     * Undoes the shared closeActiveDatasetRecords() for a deleted death or departure by clearing the enddates it set
+     * to the event date. Returns the reopened datasets, ';'-separated, for addTableModified().
+     */
+    public String reopenRecordsClosedOnDate(List<String> datasetNames, String id, Date date)
+    {
+        Study study = StudyService.get().getStudy(_container);
+        if (id == null || date == null || study == null)
+            return "";
+
+        List<String> reopened = new ArrayList<>();
+        for (String name : datasetNames)
+        {
+            Dataset dataset = study.getDatasetByName(name);
+            if (dataset == null)
+                dataset = study.getDatasetByLabel(name);
+            if (dataset == null)
+                continue;
+
+            // direct to storage to mirror the close, which also skipped the dataset triggers
+            TableInfo table = StorageProvisioner.createTableInfo(dataset.getDomain());
+            SQLFragment sql = new SQLFragment("UPDATE ").append(table.getSelectName())
+                    .append(" SET enddate = NULL WHERE participantid = ? AND enddate = ?").add(id).add(date);
+            int count = new SqlExecutor(table.getSchema()).execute(sql);
+            if (count > 0)
+            {
+                _log.info("Reopened {} {} record(s) for {} closed on {}", count, name, id, date);
+                reopened.add(name);
+            }
+        }
+
+        return String.join(";", reopened);
+    }
+
+    public boolean hasArrivalAfter(String id, Date date)
+    {
+        if (id == null || date == null)
+            return false;
+
+        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("Id"), id);
+        filter.addCondition(FieldKey.fromString("date"), date, CompareType.GT);
+        return new TableSelector(getTableInfo("study", "arrival"), Collections.singleton("Id"), filter, null).exists();
+    }
+
     public boolean deathExists(String id)
     {
         TableInfo ti = getTableInfo("study", "deaths");

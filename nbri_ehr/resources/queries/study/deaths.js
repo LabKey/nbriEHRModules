@@ -73,7 +73,22 @@ EHR.Server.TriggerManager.registerHandlerForQuery(EHR.Server.TriggerManager.Even
 
     console.log('removing demographics death date for animal:' + row.Id);
     helper.getJavaHelper().updateDemographicsRecord(demographicsUpdates);
+
+    reopenClosedRecords(helper, row);
 });
+
+// Only a public death closed the animal's records (shared ON_BECOME_PUBLIC handler), so only its delete reopens them.
+function reopenClosedRecords(helper, row) {
+    if (!row.Id || !row.date || !row.QCStateLabel || !EHR.Server.Security.getQCStateByLabel(row.QCStateLabel).PublicData)
+        return;
+
+    var reopened = triggerHelper.reopenRecordsClosedOnDate(helper.getScriptOptions().datasetsToClose, row.Id, row.date);
+    if (reopened) {
+        reopened.split(';').forEach(function(queryName) {
+            helper.addTableModified('study', queryName);
+        });
+    }
+}
 
 function onUpsert(helper, scriptErrors, row, oldRow) {
     weightUtils.roundWeight(row, 'deathWeight');
