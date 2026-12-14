@@ -1,4 +1,4 @@
-<customView xmlns="http://labkey.org/data/xml/queryCustomView" label="Current Cage Sizes">
+<customView xmlns="http://labkey.org/data/xml/queryCustomView" canOverride="true" label="Current Cage Sizes">
     <columns>
         <column name="Id"/>
         <column name="MostRecentWeight"/>
