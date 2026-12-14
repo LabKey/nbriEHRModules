@@ -10,7 +10,7 @@ NBRI_EHR.Utils = new function () {
             var ctx = EHR.Utils.getEHRContext() || {};
             Ext4.create('Ext.window.Window', {
                 title: 'Flag Details: ' + id,
-                width: 880,
+                width: 1010,
                 modal: true,
                 bodyStyle: 'padding: 5px;',
                 items: [{
@@ -22,7 +22,7 @@ NBRI_EHR.Utils = new function () {
                         containerPath: ctx['EHRStudyContainer'],
                         schemaName: 'study',
                         queryName: 'flags',
-                        columns: 'Id,date,enddate,flag/category,flag/value,remark,performedby/displayName',
+                        columns: 'Id,date,enddate,flag/category,flag/value,flag/description,remark,performedby/displayName',
                         filterArray: [LABKEY.Filter.create('Id', id), LABKEY.Filter.create('isActive', true)],
                         autoLoad: true
                     },
@@ -32,12 +32,16 @@ NBRI_EHR.Utils = new function () {
                     columns: [{
                         header: 'Category',
                         dataIndex: 'flag/category',
-                        width: 160
+                        width: 150
                     }, {
-                        header: 'Meaning',
+                        header: 'Value',
                         dataIndex: 'flag/value',
+                        width: 80
+                    }, {
+                        header: 'Description',
+                        dataIndex: 'flag/description',
                         tdCls: 'ldk-wrap-text',
-                        width: 160
+                        width: 220
                     }, {
                         header: 'Date Added',
                         dataIndex: 'date',

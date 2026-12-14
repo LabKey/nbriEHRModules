@@ -21,17 +21,35 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
 
         this.on('afterrender', function() {
 
-            var displayField = this.down('#flags');
+            var displayField = this.down('displayfield[name=flags]');
             if (displayField && displayField.getEl()) {
 
-                var anchor = displayField.getEl('nbriFlagsLink');
+                // The flags div is re-rendered on every load, so listen on the field and match the div per click
+                displayField.getEl().on('click', function(e) {
+                    var flagsEl = e.getTarget('#nbriFlagsLink', null, true);
+                    if (!flagsEl || !this.subjectId || e.getTarget('a.nbri-flag-value-link'))
+                        return;
 
-                if (anchor) {
-                    Ext4.get(anchor).on('click', function(e) {
-                        e.preventDefault();
-                        NBRI_EHR.Utils.showFlagPopup(this.subjectId, this);
-                    });
-                }
+                    e.preventDefault();
+                    NBRI_EHR.Utils.showFlagPopup(this.subjectId, flagsEl);
+                }, this);
+
+                // Native title tooltips wait about a second before showing, and that delay can't be shortened
+                var tip = Ext4.create('Ext.tip.ToolTip', {
+                    target: displayField.getEl(),
+                    delegate: 'a.nbri-flag-value-link',
+                    showDelay: 100,
+                    dismissDelay: 0,
+                    listeners: {
+                        beforeshow: function(tip) {
+                            var description = tip.triggerElement.getAttribute('data-description');
+                            if (!description)
+                                return false;
+                            tip.update(Ext4.String.htmlEncode(description));
+                        }
+                    }
+                });
+                this.on('destroy', tip.destroy, tip);
             }
         });
     },
@@ -191,42 +209,61 @@ Ext4.define('NBRI_EHR.panel.SnapshotPanel', {
     },
 
     appendFlags: function(toSet, results){
-        var values = [];
+        // Uncategorized flags use the '' key and display under 'No Category'.
+        var categories = [];
+        var valuesByCategory = {};
+        var ctx = EHR.Utils.getEHRContext() || {};
         if (results){
             Ext4.each(results, function(row){
-                var category = row['flag/category'];
-                var highlight = row['flag/category/doHighlight'];
-                var omit = row['flag/category/omitFromOverview'];
-
-                //skip
-                if (omit === true)
+                if (row['flag/category/omitFromOverview'] === true)
                     return;
 
-                if (category)
-                    category = Ext4.String.trim(category);
+                var category = row['flag/category'] ? Ext4.String.trim(row['flag/category']) : '';
+                var code = this.getFlagDisplayValue(row);
+                if (!code)
+                    return;
 
-                var val = LABKEY.Utils.encodeHtml(this.getFlagDisplayValue(row));
-                var text = val;
-                if (category)
-                    text = LABKEY.Utils.encodeHtml(category) + ': ' + val;
+                var style = row['flag/category/doHighlight'] ? ' style="background-color:yellow"' : '';
+                var descriptionAttr = row['flag/description'] ? ' data-description="' + LABKEY.Utils.encodeHtml(row['flag/description']) + '"' : '';
 
-                if (text && highlight)
-                    text = '<span style="background-color:yellow">' + text + '</span>';
-
-                if (text)
-                    values.push(text);
+                if (!valuesByCategory[category]) {
+                    valuesByCategory[category] = {};
+                    categories.push(category);
+                }
+                var url = LABKEY.ActionURL.buildURL('query', 'executeQuery', ctx['EHRStudyContainer'], {
+                    schemaName: 'study',
+                    'query.queryName': 'flags',
+                    'query.flag~eq': code,
+                    'query.isActive~eq': true,
+                    'query.qcstate/publicData~eq': true
+                });
+                valuesByCategory[category][code] = '<a class="nbri-flag-value-link" href="' + url + '" target="_blank"' + style + descriptionAttr + '>' + LABKEY.Utils.encodeHtml(code) + '</a>';
             }, this);
-
-            if (values.length) {
-                values = Ext4.unique(values);
-            }
         }
 
-        toSet['flags'] = values.length ? '<a id="nbriFlagsLink">' + values.join('<br>') + '</div>' : null;
+        var rank = function(category){
+            if (category === 'Health Status') return 0;
+            if (category === 'Secondary') return 2;
+            if (!category) return 3;
+            return 1;
+        };
+        categories.sort(function(a, b){
+            return (rank(a) - rank(b)) || a.toLowerCase().localeCompare(b.toLowerCase());
+        });
+
+        var sections = Ext4.Array.map(categories, function(category){
+            return '<div style="padding-left: 10px; text-indent: -10px;"><b>' + LABKEY.Utils.encodeHtml(category || 'No Category') + ':</b> '
+                    + Ext4.Array.map(Ext4.Object.getKeys(valuesByCategory[category]).sort(), function(code){
+                        return valuesByCategory[category][code];
+                    }).join(', ') + '</div>';
+        });
+
+        toSet['flags'] = sections.length ? '<div id="nbriFlagsLink">' + sections.join('') + '</div>' : null;
     },
 
     getFlagDisplayValue: function(row) {
-        return row['flag/description'] || row['flag/value'];
+        // Fall back to the raw code when the flag_values lookup doesn't resolve
+        return row['flag/value'] || row['flag'];
     },
 
     appendAssignments: function(toSet, results){

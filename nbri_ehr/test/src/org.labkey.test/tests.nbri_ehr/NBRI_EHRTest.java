@@ -65,6 +65,7 @@ import org.labkey.test.util.ext4cmp.Ext4ComboRef;
 import org.labkey.test.util.ext4cmp.Ext4FieldRef;
 import org.labkey.test.util.ext4cmp.Ext4GridRef;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.io.BufferedReader;
@@ -2165,6 +2166,24 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         // this dam carries other conceptions from sibling tests, so assert only that this one is listed
         Assert.assertTrue("Animal Details did not report the open conception",
                 getSnapshotFieldValue(damId, "Pregnant").contains(conceptId));
+    }
+
+    @Test
+    public void testSnapshotFlagLinks()
+    {
+        String flag = "CDIA";
+
+        ParticipantViewPage.beginAt(this, "44444");
+        WebElement flagLink = Locator.tagWithClass("a", "nbri-flag-value-link").withText(flag)
+                .waitForElement(getDriver(), WAIT_FOR_JAVASCRIPT);
+        // The link opens a new tab, so follow its target in this one
+        beginAt(flagLink.getAttribute("href"));
+
+        // Sample data also holds ended CDIA flags for 44444 and TEST5904521, which the link must exclude
+        DataRegionTable table = new DataRegionTable("query", this);
+        List<String> ids = new ArrayList<>(table.getColumnDataAsText("Id"));
+        Collections.sort(ids);
+        Assert.assertEquals("Flag link should list exactly the active " + flag + " flags", Arrays.asList("44444", "44446"), ids);
     }
 
     /**
