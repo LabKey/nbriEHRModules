@@ -53,6 +53,13 @@ function beforeInsert(row, errors){
 
 function beforeUpdate(row, oldRow, errors){
     onUpsert(row, oldRow, errors);
+
+    if (extraContext.dataSource !== "etl" && row.dateDisabled && !triggerHelper.isSameDay(row.dateDisabled, oldRow.dateDisabled || null)) {
+        let held = triggerHelper.cageHoldsActiveOnDisable(null, row.location || oldRow.location, row.dateDisabled);
+        if (held) {
+            errors['dateDisabled'] = held;
+        }
+    }
 }
 
 function beforeDelete(row, errors) {

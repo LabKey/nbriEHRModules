@@ -11,11 +11,23 @@
                     <column columnName="cage_type">
                         <columnTitle>Cage Type</columnTitle>
                     </column>
+                    <column columnName="heldWith">
+                        <columnTitle>Held With</columnTitle>
+                    </column>
+                    <column columnName="holdStatus">
+                        <columnTitle>Hold Status</columnTitle>
+                    </column>
                     <column columnName="cageSqFt">
                         <columnTitle>Cage Area (sq ft)</columnTitle>
+                        <description>For cages in an active hold, the combined area of both cages</description>
+                    </column>
+                    <column columnName="effectiveSqFt">
+                        <columnTitle>Effective Sq Ft</columnTitle>
+                        <description>Housing area of this cage: combined for the primary cage of an active hold and blank for the hold cage, so the pair is counted once</description>
                     </column>
                     <column columnName="cageHeight">
                         <columnTitle>Cage Height (in)</columnTitle>
+                        <description>For cages in an active hold, the taller of the two</description>
                     </column>
                     <column columnName="cageCuFt">
                         <columnTitle>Cage Volume (cu ft)</columnTitle>

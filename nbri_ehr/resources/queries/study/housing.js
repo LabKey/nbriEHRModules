@@ -61,6 +61,14 @@ function onInit(event, helper){
 function onUpsert(helper, scriptErrors, row, oldRow){
     presenceChecks.verifyAnimalPresent(helper, scriptErrors, row, oldRow, 'Housing');
 
+    // Only a move is checked: animals already in the hold cage when the hold started stay, and their records stay editable.
+    if (!helper.isETL() && row.cage && row.date && (!oldRow || String(oldRow.cage) !== String(row.cage) || !triggerHelper.isSameDay(row.date, oldRow.date || null))) {
+        var holdMsg = triggerHelper.housingBlockedByCageHold(row.cage, row.date);
+        if (holdMsg) {
+            EHR.Server.Utils.addError(scriptErrors, 'cage', String(holdMsg), 'ERROR');
+        }
+    }
+
     //verify we dont have 2 opened records for the same ID
     if (!helper.isETL() && !row.enddate && row.Id){
         var map = helper.getProperty('housingInTransaction');

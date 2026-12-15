@@ -355,4 +355,90 @@
             </column>
         </columns>
     </table>
+
+    <table tableName="cageHolds" tableDbType="TABLE">
+        <tableTitle>Cage Holds</tableTitle>
+        <description>Cages held together as one space. While the hold is active, animals in either cage share the combined size and the hold cage takes no new animals.</description>
+        <auditLogging>DETAILED</auditLogging>
+        <!-- The EHR form shows warnings (occupied hold cage, overcrowding on close) that a plain grid save would drop. -->
+        <insertUrl>/ehr/dataEntryFormForQuery.view?schemaName=nbri_ehr&amp;queryName=cageHolds&amp;rowid=</insertUrl>
+        <updateUrl>/ehr/dataEntryFormForQuery.view?schemaName=nbri_ehr&amp;queryName=cageHolds&amp;rowid=${rowid}</updateUrl>
+        <columns>
+            <column columnName="rowid">
+                <isHidden>true</isHidden>
+            </column>
+            <column columnName="room">
+                <columnTitle>Room</columnTitle>
+                <description>Set from the cages on save</description>
+                <shownInInsertView>false</shownInInsertView>
+                <shownInUpdateView>false</shownInUpdateView>
+                <fk>
+                    <fkDbSchema>ehr_lookups</fkDbSchema>
+                    <fkTable>rooms</fkTable>
+                    <fkColumnName>room</fkColumnName>
+                </fk>
+            </column>
+            <column columnName="primaryCage">
+                <columnTitle>Primary Cage</columnTitle>
+                <description>Reports the combined size of both cages</description>
+                <fk>
+                    <fkDbSchema>ehr_lookups</fkDbSchema>
+                    <fkTable>cage</fkTable>
+                    <fkColumnName>location</fkColumnName>
+                    <fkDisplayColumnName>location</fkDisplayColumnName>
+                </fk>
+            </column>
+            <column columnName="holdCage">
+                <columnTitle>Hold Cage</columnTitle>
+                <description>Animals already here stay, but no new animals can be housed here while the hold is active</description>
+                <fk>
+                    <fkDbSchema>ehr_lookups</fkDbSchema>
+                    <fkTable>cage</fkTable>
+                    <fkColumnName>location</fkColumnName>
+                    <fkDisplayColumnName>location</fkDisplayColumnName>
+                </fk>
+            </column>
+            <column columnName="date">
+                <columnTitle>Hold Start</columnTitle>
+                <formatString>DateTime</formatString>
+            </column>
+            <column columnName="enddate">
+                <columnTitle>Hold End</columnTitle>
+                <description>Blank while the hold is active</description>
+                <formatString>DateTime</formatString>
+            </column>
+            <column columnName="remark">
+                <columnTitle>Remark</columnTitle>
+            </column>
+            <column columnName="container">
+                <isUserEditable>false</isUserEditable>
+                <isHidden>true</isHidden>
+                <fk>
+                    <fkDbSchema>core</fkDbSchema>
+                    <fkTable>containers</fkTable>
+                    <fkColumnName>entityid</fkColumnName>
+                </fk>
+            </column>
+            <column columnName="createdby">
+                <isUserEditable>false</isUserEditable>
+                <nullable>true</nullable>
+                <isHidden>true</isHidden>
+            </column>
+            <column columnName="created">
+                <isUserEditable>false</isUserEditable>
+                <nullable>true</nullable>
+                <isHidden>true</isHidden>
+            </column>
+            <column columnName="modifiedby">
+                <isUserEditable>false</isUserEditable>
+                <nullable>true</nullable>
+                <isHidden>true</isHidden>
+            </column>
+            <column columnName="modified">
+                <isUserEditable>false</isUserEditable>
+                <nullable>true</nullable>
+                <isHidden>true</isHidden>
+            </column>
+        </columns>
+    </table>
 </tables>

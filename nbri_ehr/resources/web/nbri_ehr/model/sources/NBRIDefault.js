@@ -89,7 +89,11 @@ EHR.model.DataModelManager.registerMetadata('Default', {
                 width: 150
             },
             lookup: {
-                filterArray: [LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK)]
+                filterArray: [
+                    LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK),
+                    // the hold cage of an active hold; the housing trigger also rejects backdated moves
+                    LABKEY.Filter.create('hold/secondary', true, LABKEY.Filter.Types.NEQ_OR_NULL)
+                ]
             }
         },
         QCState: {

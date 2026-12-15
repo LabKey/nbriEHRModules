@@ -197,6 +197,13 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     // #FF7377 as the browser reports it in a cell's style attribute.
     private static final String NEGATIVE_SURPLUS_COLOR = "rgb(255, 115, 119)";
 
+    // Rooms and animals for testCageHolds
+    private static final String HOLD_ROOM_NAME = "HLD1";
+    private static final String HOLD_OTHER_ROOM_NAME = "HLD2";
+    private static final String HOLD_PRIMARY_ANIMAL = "HLD0001";
+    private static final String HOLD_HOLD_CAGE_ANIMAL = "HLD0002";
+    private static final String HOLD_MOVER_ANIMAL = "HLD0003";
+
     // Rooms for testRoomDateDisabledCascade, dedicated to it so a sibling housing an animal or retiring a shared room
     // cannot change what it observes.
     private static final String RETIRED_ROOM_NAME = "DIS1";
@@ -3959,6 +3966,158 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         String style = grid.findCell(grid.getRowIndex("Id", animalId), column).getAttribute("style");
         Assert.assertEquals("Wrong " + column + " highlight for " + animalId + ": " + style, highlighted,
                 style != null && style.contains(NEGATIVE_SURPLUS_COLOR));
+    }
+
+    @Test
+    public void testCageHolds() throws Exception
+    {
+        String room = roomKey(HOLD_ROOM_NAME);
+        // The primary cage sorts after the hold cage, so a save that reordered the cages by name would show
+        String primaryCage = cageLocation(HOLD_ROOM_NAME, "C10");
+        String holdCage = cageLocation(HOLD_ROOM_NAME, "C9");
+        String spareCage = cageLocation(HOLD_ROOM_NAME, "C11");
+        String otherRoomCage = cageLocation(HOLD_OTHER_ROOM_NAME, "C1");
+        String today = LocalDateTime.now().format(_dateFormat);
+        Date beforeOpened = Date.from(LocalDate.now().minusDays(5).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date opened = Date.from(LocalDate.now().minusDays(3).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        Date whileOpen = Date.from(LocalDate.now().minusDays(2).atStartOfDay(ZoneId.systemDefault()).toInstant());
+
+        log("Creating two rooms of Quad cages and housing an animal in each of the cages to be held");
+        InsertRowsCommand roomCmd = new InsertRowsCommand("ehr_lookups", "rooms");
+        roomCmd.addRow(Map.of("name", HOLD_ROOM_NAME, "building", BUILDING_ID));
+        roomCmd.addRow(Map.of("name", HOLD_OTHER_ROOM_NAME, "building", BUILDING_ID));
+        roomCmd.execute(getApiHelper().getConnection(), getContainerPath());
+
+        InsertRowsCommand cageCmd = new InsertRowsCommand("ehr_lookups", "cage");
+        for (String cage : List.of("C9", "C10", "C11"))
+            cageCmd.addRow(Map.of("cage", cage, "room", room, "cage_type", "Quad"));
+        cageCmd.addRow(Map.of("cage", "C1", "room", roomKey(HOLD_OTHER_ROOM_NAME), "cage_type", "Quad"));
+        cageCmd.execute(getApiHelper().getConnection(), getContainerPath());
+
+        Date adultBirth = Date.from(LocalDate.now().minusYears(5).atStartOfDay(ZoneId.systemDefault()).toInstant());
+        createAliveAnimals(new String[]{HOLD_PRIMARY_ANIMAL, HOLD_HOLD_CAGE_ANIMAL, HOLD_MOVER_ANIMAL}, adultBirth);
+        houseAnimals(new String[]{HOLD_PRIMARY_ANIMAL}, primaryCage);
+        houseAnimals(new String[]{HOLD_HOLD_CAGE_ANIMAL}, holdCage);
+        insertWeights(Map.of(HOLD_PRIMARY_ANIMAL, 5, HOLD_HOLD_CAGE_ANIMAL, 5));
+
+        log("Verifying a hold rejects a cage held with itself, cages in different rooms, and an end before the start");
+        assertMessage(validateCageHold(primaryCage, primaryCage, opened, null), "holdCage", "ERROR", "cannot be held with itself");
+        assertMessage(validateCageHold(primaryCage, otherRoomCage, opened, null), "holdCage", "ERROR", "same room");
+        assertMessage(validateCageHold(primaryCage, holdCage, opened, beforeOpened), "enddate", "ERROR", "cannot end before it starts");
+
+        log("Verifying a hold over animals in both cages raises no messages");
+        Map<String, List<String>> bothOccupied = validateCageHold(primaryCage, holdCage, opened, null);
+        Assert.assertTrue("Unexpected messages for a hold over two occupied cages: " + bothOccupied, bothOccupied.isEmpty());
+
+        log("Starting the hold");
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareInsertCommand("nbri_ehr", "cageHolds", "rowid",
+                CAGE_HOLD_FIELDS, new Object[][]{{null, primaryCage, holdCage, opened, null}}), getExtraContext());
+        Map<String, Object> hold = getCageHold(room);
+        assertEquals("Primary cage should be saved as entered", primaryCage, hold.get("primaryCage"));
+        assertEquals("Hold cage should be saved as entered", holdCage, hold.get("holdCage"));
+
+        log("Verifying a cage can only be in one hold at a time");
+        assertMessage(validateCageHold(spareCage, holdCage, whileOpen, null), "date", "ERROR", "Overlaps");
+
+        log("Verifying the hold cage takes no new animals, including a backdated move into the held period");
+        assertCageHoldBlocksHousing(holdCage, new Date(), true);
+        assertCageHoldBlocksHousing(holdCage, whileOpen, true);
+        assertCageHoldBlocksHousing(holdCage, beforeOpened, false);
+        assertCageHoldBlocksHousing(primaryCage, new Date(), false);
+
+        log("Verifying the cage picker hides only the hold cage");
+        SelectRowsCommand pickerSelect = new SelectRowsCommand("ehr_lookups", "cage");
+        pickerSelect.addFilter(new Filter("room", room));
+        pickerSelect.addFilter(new Filter("hold/secondary", true, Filter.Operator.NEQ_OR_NULL));
+        Set<Object> pickable = new HashSet<>();
+        for (Map<String, Object> row : pickerSelect.execute(getApiHelper().getConnection(), getContainerPath()).getRows())
+            pickable.add(row.get("location"));
+        assertEquals("Wrong cages offered for housing", Set.of(primaryCage, spareCage), pickable);
+
+        log("Verifying both cages report the pair's space and requirements but list only their own animals");
+        Map<String, Map<String, Object>> cages = new HashMap<>();
+        SelectRowsCommand select = new SelectRowsCommand("ehr_lookups", "cageRequirements");
+        select.addFilter(new Filter("room", room));
+        for (Map<String, Object> row : select.execute(getApiHelper().getConnection(), getContainerPath()).getRows())
+            cages.put((String) row.get("location"), row);
+        for (String cage : List.of(primaryCage, holdCage))
+        {
+            assertNumber("Wrong pair area for " + cage, 6.0, cages.get(cage).get("cageSqFt"));
+            assertNumber("Held cages count only their own animals: " + cage, 1.0, cages.get(cage).get("TotalAnimals"));
+            assertNumber("Wrong pair requirement for " + cage, 8.6, cages.get(cage).get("totalRequiredSqFt"));
+        }
+        assertEquals("Wrong hold status on " + primaryCage, "Held (primary)", cages.get(primaryCage).get("holdStatus"));
+        assertEquals("Wrong hold status on " + holdCage, "On hold (no new animals)", cages.get(holdCage).get("holdStatus"));
+        assertNumber("Effective area belongs to the primary cage", 6.0, cages.get(primaryCage).get("effectiveSqFt"));
+        assertNumber("The pair's area is counted once, on the primary cage", null, cages.get(holdCage).get("effectiveSqFt"));
+        assertEquals("Held cages list only their own animals", HOLD_PRIMARY_ANIMAL, cages.get(primaryCage).get("animals"));
+        assertEquals("Held cages list only their own animals", HOLD_HOLD_CAGE_ANIMAL, cages.get(holdCage).get("animals"));
+        assertNumber("A cage outside any hold keeps its own area", 3.0, cages.get(spareCage).get("cageSqFt"));
+
+        log("Verifying a cage in an active hold cannot be disabled");
+        UpdateRowsCommand disableCmd = new UpdateRowsCommand("ehr_lookups", "cage");
+        disableCmd.addRow(Map.of("location", primaryCage, "dateDisabled", today));
+        CommandException disableError = Assert.assertThrows(CommandException.class, () -> disableCmd.execute(getApiHelper().getConnection(), getContainerPath()));
+        Assert.assertTrue("Unexpected error disabling a held cage: " + disableError.getMessage(), disableError.getMessage().contains("End the hold first"));
+
+        log("Verifying ending the hold warns that the primary cage alone is too small for its animal");
+        Date closed = new Date();
+        Object[][] closedHold = {{hold.get("rowid"), primaryCage, holdCage, opened, closed}};
+        assertMessage(validateCageHold(closedHold), "enddate", "WARN", primaryCage, "too small");
+
+        log("Ending the hold returns each cage to its own area and reopens the hold cage, while the held period stays closed to it");
+        getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareUpdateCommand("nbri_ehr", "cageHolds", "rowid",
+                CAGE_HOLD_FIELDS, closedHold, closedHold), getExtraContext());
+        Map<String, Object> afterEnd = new HashMap<>();
+        for (Map<String, Object> row : select.execute(getApiHelper().getConnection(), getContainerPath()).getRows())
+            afterEnd.put((String) row.get("location"), row.get("cageSqFt"));
+        assertNumber("Wrong area for " + primaryCage + " after the hold ended", 3.0, afterEnd.get(primaryCage));
+        assertNumber("Wrong area for " + holdCage + " after the hold ended", 3.0, afterEnd.get(holdCage));
+        assertCageHoldBlocksHousing(holdCage, new Date(), false);
+        assertCageHoldBlocksHousing(holdCage, whileOpen, true);
+    }
+
+    private static final String[] CAGE_HOLD_FIELDS = {"rowid", "primaryCage", "holdCage", "date", "enddate"};
+
+    private Map<String, List<String>> validateCageHold(String primaryCage, String holdCage, Date opened, @Nullable Date closed)
+    {
+        return validateCageHold(new Object[][]{{null, primaryCage, holdCage, opened, closed}});
+    }
+
+    /** A row with a rowid validates as an update of that hold, so setting its end counts as ending it. */
+    private Map<String, List<String>> validateCageHold(Object[][] rows)
+    {
+        SimplePostCommand command = rows[0][0] == null
+                ? getApiHelper().prepareInsertCommand("nbri_ehr", "cageHolds", "rowid", CAGE_HOLD_FIELDS, rows)
+                : getApiHelper().prepareUpdateCommand("nbri_ehr", "cageHolds", "rowid", CAGE_HOLD_FIELDS, rows, rows);
+        return validateOnly(command);
+    }
+
+    /** Asserts whether moving an animal into the cage on the date is refused because the cage is the hold cage of an active hold. */
+    private void assertCageHoldBlocksHousing(String cage, Date date, boolean blocked)
+    {
+        String[] fields = {"Id", "date", "enddate", "cage", "QCStateLabel", "performedby"};
+        Map<String, List<String>> errors = validateOnly(getApiHelper().prepareInsertCommand("study", "Housing", "lsid", fields,
+                new Object[][]{{HOLD_MOVER_ANIMAL, date, null, cage, EHRQCState.COMPLETED.label, 1004}}));
+        boolean refused = errors.getOrDefault("cage", List.of()).stream().anyMatch(m -> m.startsWith("ERROR: ") && m.contains("not available for new housing"));
+        assertEquals("Wrong housing check for " + cage + " on " + date + ": " + errors, blocked, refused);
+    }
+
+    private static void assertMessage(Map<String, List<String>> messages, String field, String severity, String... fragments)
+    {
+        Assert.assertTrue("Expected a " + severity + " on " + field + " containing " + Arrays.toString(fragments) + ", got: " + messages,
+                messages.getOrDefault(field, List.of()).stream()
+                        .anyMatch(m -> m.startsWith(severity + ": ") && Arrays.stream(fragments).allMatch(m::contains)));
+    }
+
+    private Map<String, Object> getCageHold(String room) throws Exception
+    {
+        SelectRowsCommand select = new SelectRowsCommand("nbri_ehr", "cageHolds");
+        select.setColumns(List.of("rowid", "primaryCage", "holdCage"));
+        select.addFilter(new Filter("room", room));
+        List<Map<String, Object>> rows = select.execute(getApiHelper().getConnection(), getContainerPath()).getRows();
+        assertEquals("Expected one hold in " + room, 1, rows.size());
+        return rows.getFirst();
     }
 
     @Test

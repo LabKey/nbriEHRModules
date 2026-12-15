@@ -25,9 +25,12 @@ import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
+import org.labkey.api.query.QueryService;
+import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
 import org.labkey.api.settings.AppProps;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.nbri_ehr.NBRI_EHRSchema;
 
 import java.util.Collection;
 import java.util.Date;
@@ -69,7 +72,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     @Override
     public String getDescription()
     {
-        return "Daily notification of animals whose cage no longer meets cage size requirements after an occupant's weight or housing changed in the past day";
+        return "Daily notification of animals whose cage no longer meets cage size requirements after an occupant's weight, housing, or cage hold changed in the past day";
     }
 
     @Override
@@ -132,7 +135,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
         sb.append("</table>");
 
         sb.append("<br/>").append(reportLink);
-        sb.append("<p style=\"font-size:x-small;\">* Required area is the sum of each cage occupant's minimum floor area for its weight. Area surplus is the cage type's floor area minus the required area. Infants under 6 months and animals with no recorded weight are not counted.</p>");
+        sb.append("<p style=\"font-size:x-small;\">* Required area is the sum of each cage occupant's minimum floor area for its weight. Area surplus is the cage type's floor area minus the required area; cages in an active hold share both cages' area. Infants under 6 months and animals with no recorded weight are not counted.</p>");
         sb.append("<p style=\"font-size:x-small;\">** Required height is the minimum height for the heaviest occupant. Height surplus is the height of a single cage unit minus the required height, so cages with vertical access may be flagged while still providing adequate space.</p>");
 
         return sb.toString();
@@ -140,7 +143,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
 
     protected String getIntro()
     {
-        return "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight or housing changes in the past 24 hours.";
+        return "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight, housing, or cage hold changes in the past 24 hours.";
     }
 
     /** @return the animals to check, or null to report every animal out of compliance */
@@ -155,6 +158,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
             if (ti != null)
                 changedIds.addAll(new TableSelector(ti, PageFlowUtil.set("Id"), filter, null).getArrayList(String.class));
         }
+        changedIds.addAll(getIdsInCagesWithRecentHoldChanges(c, u, filter));
         if (changedIds.isEmpty())
             return changedIds;
 
@@ -176,6 +180,28 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
         if (ti == null)
             throw new IllegalStateException("Expected '" + OUT_OF_SIZE_QUERY + "' query for the cage size notification");
         return ti;
+    }
+
+    // Starting or ending a hold changes the space of everyone in either cage without touching their own records.
+    private Set<String> getIdsInCagesWithRecentHoldChanges(Container c, User u, SimpleFilter modifiedFilter)
+    {
+        UserSchema nbri = QueryService.get().getUserSchema(u, c, NBRI_EHRSchema.NAME);
+        TableInfo holds = nbri == null ? null : nbri.getTable("cageHolds");
+        TableInfo housing = getStudySchema(c, u).getTable("housing");
+        if (holds == null || housing == null)
+            return Set.of();
+
+        Set<String> cages = new HashSet<>();
+        new TableSelector(holds, PageFlowUtil.set("primaryCage", "holdCage"), modifiedFilter, null).forEachMap(row -> {
+            cages.add((String) row.get("primaryCage"));
+            cages.add((String) row.get("holdCage"));
+        });
+        if (cages.isEmpty())
+            return Set.of();
+
+        SimpleFilter housed = new SimpleFilter(FieldKey.fromString("isActive"), true);
+        housed.addCondition(FieldKey.fromString("cage"), cages, CompareType.IN);
+        return new HashSet<>(new TableSelector(housing, PageFlowUtil.set("Id"), housed, null).getArrayList(String.class));
     }
 
     private static void appendSurplusCell(Container c, StringBuilder sb, Object surplus)

@@ -32,6 +32,9 @@
                     <column columnName="cage_type">
                         <columnTitle>Cage Type</columnTitle>
                     </column>
+                    <column columnName="heldWith">
+                        <columnTitle>Held With</columnTitle>
+                    </column>
                     <column columnName="TotalAnimals">
                         <columnTitle>Total Animals in Cage</columnTitle>
                     </column>
