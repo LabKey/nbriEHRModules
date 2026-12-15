@@ -61,9 +61,11 @@ function onInit(event, helper){
 function onUpsert(helper, scriptErrors, row, oldRow){
     presenceChecks.verifyAnimalPresent(helper, scriptErrors, row, oldRow, 'Housing');
 
-    // Only a move is checked: animals already in the hold cage when the hold started stay, and their records stay editable.
-    if (!helper.isETL() && row.cage && row.date && (!oldRow || String(oldRow.cage) !== String(row.cage) || !triggerHelper.isSameDay(row.date, oldRow.date || null))) {
-        var holdMsg = triggerHelper.housingBlockedByCageHold(row.cage, row.date);
+    // Animals already in the hold cage when the hold started stay, and their records stay editable.
+    var periodChanged = !oldRow || String(oldRow.cage) !== String(row.cage) || !triggerHelper.isSameDay(row.date, oldRow.date || null) || !triggerHelper.isSameDay(row.enddate || null, oldRow.enddate || null);
+    if (!helper.isETL() && !helper.getExtraContext().birthHousing && row.cage && row.date && periodChanged) {
+        var holdMsg = triggerHelper.housingBlockedByCageHold(row.cage, row.date, row.enddate || null,
+                oldRow && oldRow.cage ? String(oldRow.cage) : null, oldRow ? oldRow.date || null : null, oldRow ? oldRow.enddate || null : null);
         if (holdMsg) {
             EHR.Server.Utils.addError(scriptErrors, 'cage', String(holdMsg), 'ERROR');
         }

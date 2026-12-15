@@ -103,6 +103,7 @@ import java.util.TreeSet;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class NBRI_EHRTriggerHelper
 {
@@ -171,6 +172,9 @@ public class NBRI_EHRTriggerHelper
 
         return ti;
     }
+
+    /** Extra context flag housing.js reads to let a birth's housing into a hold cage. */
+    public static final String BIRTH_HOUSING_CONTEXT = "birthHousing";
 
     public Map<String, Object> getExtraContext()
     {
@@ -264,13 +268,18 @@ public class NBRI_EHRTriggerHelper
         List<Map<String, Object>> rows = new ArrayList<>();
         rows.add(saveRow);
 
+        Map<String, Object> context = getExtraContext();
+        // An infant is born where its dam is housed, which may be a hold cage she was allowed to stay in.
+        if ("birth".equals(formName))
+            context.put(BIRTH_HOUSING_CONTEXT, true);
+
         if (updateRecord)
         {
-            ti.getUpdateService().updateRows(_user, _container, rows, null, null, getExtraContext());
+            ti.getUpdateService().updateRows(_user, _container, rows, null, null, context);
         }
         else
         {
-            ti.getUpdateService().insertRows(_user, _container, rows, errors, null, getExtraContext());
+            ti.getUpdateService().insertRows(_user, _container, rows, errors, null, context);
         }
 
         if (errors.hasErrors())
@@ -1358,20 +1367,27 @@ public class NBRI_EHRTriggerHelper
         return errors;
     }
 
-    /** Warning when ending the hold leaves the primary cage too small for the animals housed there, or null. */
-    public @Nullable String cageHoldEndWarning(String primaryCage, Object enddateValue)
+    /** A warning for each held cage too small on its own for the animals housed there once the hold ends. */
+    public List<String> cageHoldEndWarnings(String primaryCage, String holdCage, Object enddateValue)
     {
         Date enddate = toDate(enddateValue);
-        return primaryCage == null || enddate == null ? null : primaryCageOvercrowdedOnClose(primaryCage, enddate);
+        if (enddate == null)
+            return List.of();
+
+        return Stream.of(primaryCage, holdCage)
+                .filter(Objects::nonNull)
+                .map(cage -> cageOvercrowdedOnClose(cage, enddate))
+                .filter(Objects::nonNull)
+                .toList();
     }
 
-    private @Nullable String primaryCageOvercrowdedOnClose(String primaryCage, Date enddate)
+    private @Nullable String cageOvercrowdedOnClose(String location, Date enddate)
     {
-        CageInfo primary = getCage(primaryCage);
-        if (primary == null || primary.cageType() == null)
+        CageInfo cage = getCage(location);
+        if (cage == null || cage.cageType() == null)
             return null;
 
-        SimpleFilter typeFilter = new SimpleFilter(FieldKey.fromString("cagetype"), primary.cageType());
+        SimpleFilter typeFilter = new SimpleFilter(FieldKey.fromString("cagetype"), cage.cageType());
         Map<String, Object> type = new TableSelector(getTableInfo("ehr_lookups", "cage_type"), PageFlowUtil.set("sqft", "length", "width", "height"), typeFilter, null).getMap();
         if (type == null)
             return null;
@@ -1390,7 +1406,7 @@ public class NBRI_EHRTriggerHelper
         Map<FieldKey, ColumnInfo> cols = QueryService.get().getColumns(housing, PageFlowUtil.set(FieldKey.fromString("Id"), reqSqFtKey, reqHeightKey));
         MutableObject<Double> requiredSqFt = new MutableObject<>(0.0);
         MutableObject<Double> requiredHeight = new MutableObject<>(0.0);
-        new TableSelector(housing, cols.values(), housedFilter(primaryCage, enddate), null).forEach(object -> {
+        new TableSelector(housing, cols.values(), housedFilter(location, enddate), null).forEach(object -> {
             Results rs = new ResultsImpl(object, cols);
             Double req = ConvertHelper.convert(rs.getObject(reqSqFtKey), Double.class);
             Double reqHeight = ConvertHelper.convert(rs.getObject(reqHeightKey), Double.class);
@@ -1406,7 +1422,7 @@ public class NBRI_EHRTriggerHelper
         if (height != null && requiredHeight.get() > height)
             shortfalls.add(String.format("needs %.0f in of height and has %.0f", requiredHeight.get(), height));
 
-        return shortfalls.isEmpty() ? null : "Once the hold ends, " + primaryCage + " is too small for the animals housed there: it " + String.join(", and ", shortfalls) + ".";
+        return shortfalls.isEmpty() ? null : "Once the hold ends, " + location + " is too small for the animals housed there: it " + String.join(", and ", shortfalls) + ".";
     }
 
     // Public housing in the cage still active on or after the date.
@@ -1421,16 +1437,20 @@ public class NBRI_EHRTriggerHelper
         return filter;
     }
 
-    /** Error for a new housing record in the hold cage of a hold active on its date, or null. */
-    public @Nullable String housingBlockedByCageHold(String location, Object dateValue)
+    /** Error for a housing record placing an animal in the hold cage during a hold it wasn't already there for, or null. */
+    public @Nullable String housingBlockedByCageHold(String location, Object dateValue, Object enddateValue, @Nullable String oldLocation, Object oldDateValue, Object oldEnddateValue)
     {
         Date date = toDate(dateValue);
         if (location == null || date == null)
             return null;
 
+        Date enddate = toDate(enddateValue);
+        Date oldDate = location.equals(oldLocation) ? toDate(oldDateValue) : null;
+        Date oldEnddate = toDate(oldEnddateValue);
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("holdCage"), location);
         return getCageHolds(filter).stream()
-                .filter(l -> !date.before(l.date()) && (l.enddate() == null || date.before(l.enddate())))
+                .filter(l -> overlapsOpenEnded(date, enddate, l.date(), l.enddate()))
+                .filter(l -> oldDate == null || !overlapsOpenEnded(oldDate, oldEnddate, l.date(), l.enddate()))
                 .findFirst()
                 .map(l -> location + " is on hold with " + l.primaryCage() + " (" + formatPeriod(l.date(), l.enddate()) + ") and is not available for new housing. House the animal in " + l.primaryCage() + ".")
                 .orElse(null);

@@ -35,8 +35,10 @@ EHR.Server.TriggerManager.registerHandlerForQuery(EHR.Server.TriggerManager.Even
     }
 
     var ending = !!row.enddate && (!oldRow || !triggerHelper.isSameDay(orNull(row.enddate), orNull(oldRow.enddate)));
-    var tooSmall = ending ? triggerHelper.cageHoldEndWarning(row.primaryCage, orNull(row.enddate)) : null;
-    if (tooSmall) {
-        EHR.Server.Utils.addError(scriptErrors, 'enddate', String(tooSmall), 'WARN');
+    if (ending) {
+        var tooSmall = triggerHelper.cageHoldEndWarnings(row.primaryCage, row.holdCage, orNull(row.enddate));
+        for (var i = 0; i < tooSmall.size(); i++) {
+            EHR.Server.Utils.addError(scriptErrors, 'enddate', String(tooSmall.get(i)), 'WARN');
+        }
     }
 });

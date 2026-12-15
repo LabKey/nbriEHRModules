@@ -89,11 +89,7 @@ EHR.model.DataModelManager.registerMetadata('Default', {
                 width: 150
             },
             lookup: {
-                filterArray: [
-                    LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK),
-                    // the hold cage of an active hold; the housing trigger also rejects backdated moves
-                    LABKEY.Filter.create('hold/secondary', true, LABKEY.Filter.Types.NEQ_OR_NULL)
-                ]
+                filterArray: [LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK)]
             }
         },
         QCState: {
@@ -126,7 +122,14 @@ EHR.model.DataModelManager.registerMetadata('Default', {
                 hidden: true
             },
             'cage': {
-                allowBlank: false
+                allowBlank: false,
+                lookup: {
+                    // hides the hold cage of an active hold; births may still go there, so birth location keeps the default
+                    filterArray: [
+                        LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK),
+                        LABKEY.Filter.create('hold/secondary', true, LABKEY.Filter.Types.NEQ_OR_NULL)
+                    ]
+                }
             },
             'enddate': {
                 hidden: true
@@ -179,6 +182,14 @@ EHR.model.DataModelManager.registerMetadata('Default', {
             initialRoom: {
                 allowBlank: true,
                 hidden: true
+            },
+            cage: {
+                lookup: {
+                    filterArray: [
+                        LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK),
+                        LABKEY.Filter.create('hold/secondary', true, LABKEY.Filter.Types.NEQ_OR_NULL)
+                    ]
+                }
             }
         },
         'study.birth': {

@@ -1730,7 +1730,10 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     {
         JSONObject extraContext = getExtraContext();
         extraContext.put("validateOnly", true);
-        return getApiHelper().extractErrors(getApiHelper().doSaveRowsExpectingError(DATA_ADMIN.getEmail(), command, extraContext).getProperties());
+        Map<String, List<String>> errors = getApiHelper().extractErrors(getApiHelper().doSaveRowsExpectingError(DATA_ADMIN.getEmail(), command, extraContext).getProperties());
+        // EHR adds this to every validateOnly save to force the rollback
+        errors.remove("_validateOnly");
+        return errors;
     }
 
     /** Errors from a committing save, where only an ERROR survives to refuse it. */
@@ -4020,10 +4023,11 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         assertMessage(validateCageHold(spareCage, holdCage, whileOpen, null), "date", "ERROR", "Overlaps");
 
         log("Verifying the hold cage takes no new animals, including a backdated move into the held period");
-        assertCageHoldBlocksHousing(holdCage, new Date(), true);
-        assertCageHoldBlocksHousing(holdCage, whileOpen, true);
-        assertCageHoldBlocksHousing(holdCage, beforeOpened, false);
-        assertCageHoldBlocksHousing(primaryCage, new Date(), false);
+        assertCageHoldBlocksHousing(holdCage, new Date(), null, true);
+        assertCageHoldBlocksHousing(holdCage, whileOpen, null, true);
+        assertCageHoldBlocksHousing(holdCage, beforeOpened, null, true);
+        assertCageHoldBlocksHousing(holdCage, beforeOpened, opened, false);
+        assertCageHoldBlocksHousing(primaryCage, new Date(), null, false);
 
         log("Verifying the cage picker hides only the hold cage");
         SelectRowsCommand pickerSelect = new SelectRowsCommand("ehr_lookups", "cage");
@@ -4050,8 +4054,8 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         assertEquals("Wrong hold status on " + holdCage, "On hold (no new animals)", cages.get(holdCage).get("holdStatus"));
         assertNumber("Effective area belongs to the primary cage", 6.0, cages.get(primaryCage).get("effectiveSqFt"));
         assertNumber("The pair's area is counted once, on the primary cage", null, cages.get(holdCage).get("effectiveSqFt"));
-        assertEquals("Held cages list only their own animals", HOLD_PRIMARY_ANIMAL, cages.get(primaryCage).get("animals"));
-        assertEquals("Held cages list only their own animals", HOLD_HOLD_CAGE_ANIMAL, cages.get(holdCage).get("animals"));
+        assertEquals("Held cages list only their own animals", List.of(HOLD_PRIMARY_ANIMAL), List.copyOf((Collection<?>) cages.get(primaryCage).get("animals")));
+        assertEquals("Held cages list only their own animals", List.of(HOLD_HOLD_CAGE_ANIMAL), List.copyOf((Collection<?>) cages.get(holdCage).get("animals")));
         assertNumber("A cage outside any hold keeps its own area", 3.0, cages.get(spareCage).get("cageSqFt"));
 
         log("Verifying a cage in an active hold cannot be disabled");
@@ -4060,10 +4064,12 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         CommandException disableError = Assert.assertThrows(CommandException.class, () -> disableCmd.execute(getApiHelper().getConnection(), getContainerPath()));
         Assert.assertTrue("Unexpected error disabling a held cage: " + disableError.getMessage(), disableError.getMessage().contains("End the hold first"));
 
-        log("Verifying ending the hold warns that the primary cage alone is too small for its animal");
+        log("Verifying ending the hold warns that each cage alone is too small for its animal");
         Date closed = new Date();
         Object[][] closedHold = {{hold.get("rowid"), primaryCage, holdCage, opened, closed}};
-        assertMessage(validateCageHold(closedHold), "enddate", "WARN", primaryCage, "too small");
+        Map<String, List<String>> endWarnings = validateCageHold(closedHold);
+        assertMessage(endWarnings, "enddate", "WARN", "Once the hold ends, " + primaryCage + " is too small");
+        assertMessage(endWarnings, "enddate", "WARN", "Once the hold ends, " + holdCage + " is too small");
 
         log("Ending the hold returns each cage to its own area and reopens the hold cage, while the held period stays closed to it");
         getApiHelper().doSaveRows(DATA_ADMIN.getEmail(), getApiHelper().prepareUpdateCommand("nbri_ehr", "cageHolds", "rowid",
@@ -4073,8 +4079,8 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
             afterEnd.put((String) row.get("location"), row.get("cageSqFt"));
         assertNumber("Wrong area for " + primaryCage + " after the hold ended", 3.0, afterEnd.get(primaryCage));
         assertNumber("Wrong area for " + holdCage + " after the hold ended", 3.0, afterEnd.get(holdCage));
-        assertCageHoldBlocksHousing(holdCage, new Date(), false);
-        assertCageHoldBlocksHousing(holdCage, whileOpen, true);
+        assertCageHoldBlocksHousing(holdCage, new Date(), null, false);
+        assertCageHoldBlocksHousing(holdCage, whileOpen, null, true);
     }
 
     private static final String[] CAGE_HOLD_FIELDS = {"rowid", "primaryCage", "holdCage", "date", "enddate"};
@@ -4093,14 +4099,14 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         return validateOnly(command);
     }
 
-    /** Asserts whether moving an animal into the cage on the date is refused because the cage is the hold cage of an active hold. */
-    private void assertCageHoldBlocksHousing(String cage, Date date, boolean blocked)
+    /** Asserts whether housing an animal in the cage for the period is refused because the cage is the hold cage of a hold during it. */
+    private void assertCageHoldBlocksHousing(String cage, Date date, @Nullable Date enddate, boolean blocked)
     {
         String[] fields = {"Id", "date", "enddate", "cage", "QCStateLabel", "performedby"};
         Map<String, List<String>> errors = validateOnly(getApiHelper().prepareInsertCommand("study", "Housing", "lsid", fields,
-                new Object[][]{{HOLD_MOVER_ANIMAL, date, null, cage, EHRQCState.COMPLETED.label, 1004}}));
+                new Object[][]{{HOLD_MOVER_ANIMAL, date, enddate, cage, EHRQCState.COMPLETED.label, 1004}}));
         boolean refused = errors.getOrDefault("cage", List.of()).stream().anyMatch(m -> m.startsWith("ERROR: ") && m.contains("not available for new housing"));
-        assertEquals("Wrong housing check for " + cage + " on " + date + ": " + errors, blocked, refused);
+        assertEquals("Wrong housing check for " + cage + " from " + date + " to " + enddate + ": " + errors, blocked, refused);
     }
 
     private static void assertMessage(Map<String, List<String>> messages, String field, String severity, String... fragments)

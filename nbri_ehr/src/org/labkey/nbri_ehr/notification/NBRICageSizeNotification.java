@@ -158,7 +158,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
             if (ti != null)
                 changedIds.addAll(new TableSelector(ti, PageFlowUtil.set("Id"), filter, null).getArrayList(String.class));
         }
-        changedIds.addAll(getIdsInCagesWithRecentHoldChanges(c, u, filter));
+        changedIds.addAll(getIdsInCagesWithRecentHoldChanges(c, u, since));
         if (changedIds.isEmpty())
             return changedIds;
 
@@ -183,7 +183,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     }
 
     // Starting or ending a hold changes the space of everyone in either cage without touching their own records.
-    private Set<String> getIdsInCagesWithRecentHoldChanges(Container c, User u, SimpleFilter modifiedFilter)
+    private Set<String> getIdsInCagesWithRecentHoldChanges(Container c, User u, Date since)
     {
         UserSchema nbri = QueryService.get().getUserSchema(u, c, NBRI_EHRSchema.NAME);
         TableInfo holds = nbri == null ? null : nbri.getTable("cageHolds");
@@ -191,8 +191,20 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
         if (holds == null || housing == null)
             return Set.of();
 
+        // A hold saved in advance takes effect on its start or end date, not when it was saved.
+        Date now = new Date();
+        SimpleFilter changed = new SimpleFilter();
+        changed.addClause(new SimpleFilter.OrClause(
+                CompareType.GTE.createFilterClause(FieldKey.fromString("modified"), since),
+                new SimpleFilter.AndClause(
+                        CompareType.GTE.createFilterClause(FieldKey.fromString("date"), since),
+                        CompareType.LTE.createFilterClause(FieldKey.fromString("date"), now)),
+                new SimpleFilter.AndClause(
+                        CompareType.GTE.createFilterClause(FieldKey.fromString("enddate"), since),
+                        CompareType.LTE.createFilterClause(FieldKey.fromString("enddate"), now))));
+
         Set<String> cages = new HashSet<>();
-        new TableSelector(holds, PageFlowUtil.set("primaryCage", "holdCage"), modifiedFilter, null).forEachMap(row -> {
+        new TableSelector(holds, PageFlowUtil.set("primaryCage", "holdCage"), changed, null).forEachMap(row -> {
             cages.add((String) row.get("primaryCage"));
             cages.add((String) row.get("holdCage"));
         });
