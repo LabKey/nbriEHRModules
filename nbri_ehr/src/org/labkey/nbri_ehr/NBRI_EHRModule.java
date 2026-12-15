@@ -51,6 +51,7 @@ import org.labkey.api.security.roles.RoleManager;
 import org.labkey.api.util.NetworkDrive;
 import org.labkey.api.view.WebPartFactory;
 import org.labkey.api.view.template.ClientDependency;
+import org.labkey.nbri_ehr.buttons.DeathDepartureDeleteButton;
 import org.labkey.nbri_ehr.dataentry.form.*;
 import org.labkey.nbri_ehr.demographics.ActiveAssignmentsDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ActiveCasesDemographicsProvider;
@@ -219,6 +220,8 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
 
         EHRService.get().registerMoreActionsButton(new MarkCompletedButton(this, "study", "observation_order", "Set End Date"), "study", "observation_order");
         EHRService.get().registerMoreActionsButton(new MarkCompletedButton(this, "study", "flags", "Set End Date"), "study", "flags");
+        EHRService.get().registerTbarButton(new DeathDepartureDeleteButton(this, "deaths"), "study", "deaths");
+        EHRService.get().registerTbarButton(new DeathDepartureDeleteButton(this, "departure"), "study", "departure");
 
         registerDataEntry();
         NotificationService.get().registerNotification(new NBRIDeathNotification(this));

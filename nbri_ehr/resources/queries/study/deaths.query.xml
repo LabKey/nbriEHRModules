@@ -2,13 +2,6 @@
     <metadata>
         <tables xmlns="http://labkey.org/data/xml">
             <table tableName="deaths" tableDbType="TABLE" useColumnOrder="true">
-                <buttonBarOptions includeStandardButtons="true">
-                    <includeScript>nbri_ehr/buttons/deathDepartureDeleteButton.js</includeScript>
-                    <!-- replaces the built-in Delete, matched by caption -->
-                    <item text="Delete" iconCls="trash" permission="DELETE" requiresSelection="true">
-                        <onClick>NBRI_EHR.DeathDepartureDeleteButton.deleteSelected(dataRegion, 'deaths');</onClick>
-                    </item>
-                </buttonBarOptions>
                 <columns>
                     <column columnName="Id"/>
                     <column columnName="date">

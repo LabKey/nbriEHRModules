@@ -7,12 +7,6 @@
                 <importUrl />
                 <updateUrl />
                 <deleteUrl />
-                <buttonBarOptions includeStandardButtons="true">
-                    <includeScript>nbri_ehr/buttons/deathDepartureDeleteButton.js</includeScript>
-                    <item text="Delete" iconCls="trash" permission="DELETE" requiresSelection="true">
-                        <onClick>NBRI_EHR.DeathDepartureDeleteButton.deleteSelected(dataRegion, 'departure');</onClick>
-                    </item>
-                </buttonBarOptions>
                 <columns>
                     <column columnName="destination">
                         <columnTitle>Destination</columnTitle>

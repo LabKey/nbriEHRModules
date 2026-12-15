@@ -3434,6 +3434,13 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
         beginAt(WebTestHelper.buildURL("query", getContainerPath(), "executeQuery",
                 Map.of("schemaName", "study", "query.queryName", "deaths", "query.Id~eq", animalId)));
         DataRegionTable deaths = DataRegionTable.findDataRegion(this);
+        Assert.assertTrue("Deaths should only offer Delete through Edit Records, as other datasets do",
+                deaths.getHeaderButtons().stream().noneMatch(button -> "Delete".equals(button.getAttribute("title"))));
+
+        log("Opening More Actions > Edit Records");
+        deaths.clickHeaderMenu("More Actions", "Edit Records");
+        deaths = DataRegionTable.findDataRegion(this);
+        deaths.setFilter("Id", "Equals", animalId);
 
         log("Verify the delete confirmation lists the necropsy data, and canceling keeps the death");
         deaths.checkCheckbox(0);
