@@ -122,14 +122,7 @@ EHR.model.DataModelManager.registerMetadata('Default', {
                 hidden: true
             },
             'cage': {
-                allowBlank: false,
-                lookup: {
-                    // hides the hold cage of an active hold; births may still go there, so birth location keeps the default
-                    filterArray: [
-                        LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK),
-                        LABKEY.Filter.create('hold/secondary', true, LABKEY.Filter.Types.NEQ_OR_NULL)
-                    ]
-                }
+                allowBlank: false
             },
             'enddate': {
                 hidden: true
@@ -182,14 +175,6 @@ EHR.model.DataModelManager.registerMetadata('Default', {
             initialRoom: {
                 allowBlank: true,
                 hidden: true
-            },
-            cage: {
-                lookup: {
-                    filterArray: [
-                        LABKEY.Filter.create('dateDisabled', null, LABKEY.Filter.Types.ISBLANK),
-                        LABKEY.Filter.create('hold/secondary', true, LABKEY.Filter.Types.NEQ_OR_NULL)
-                    ]
-                }
             }
         },
         'study.birth': {

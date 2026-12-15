@@ -21,22 +21,30 @@ function onInit(event, helper) {
     });
 }
 
+// A partial update carries only the fields it changes
+function saved(row, oldRow, field) {
+    return orNull(oldRow && !(field in row) ? oldRow[field] : row[field]);
+}
+
 EHR.Server.TriggerManager.registerHandlerForQuery(EHR.Server.TriggerManager.Events.BEFORE_UPSERT, 'nbri_ehr', 'cageHolds', function (helper, scriptErrors, row, oldRow) {
-    if (!row.primaryCage || !row.holdCage) {
+    var primaryCage = saved(row, oldRow, 'primaryCage');
+    var holdCage = saved(row, oldRow, 'holdCage');
+    if (!primaryCage || !holdCage) {
         return;
     }
 
-    var room = triggerHelper.cageHoldRoom(row.primaryCage, row.holdCage);
+    var room = triggerHelper.cageHoldRoom(primaryCage, holdCage);
     row.room = room ? String(room) : null;
 
-    var problems = triggerHelper.validateCageHold(orNull(row.rowid), row.primaryCage, row.holdCage, orNull(row.date), orNull(row.enddate));
+    var enddate = saved(row, oldRow, 'enddate');
+    var problems = triggerHelper.validateCageHold(saved(row, oldRow, 'rowid'), primaryCage, holdCage, saved(row, oldRow, 'date'), enddate);
     for (var field in problems) {
         EHR.Server.Utils.addError(scriptErrors, field, String(problems[field]), 'ERROR');
     }
 
-    var ending = !!row.enddate && (!oldRow || !triggerHelper.isSameDay(orNull(row.enddate), orNull(oldRow.enddate)));
+    var ending = !!enddate && (!oldRow || !triggerHelper.isSameDay(enddate, orNull(oldRow.enddate)));
     if (ending) {
-        var tooSmall = triggerHelper.cageHoldEndWarnings(row.primaryCage, row.holdCage, orNull(row.enddate));
+        var tooSmall = triggerHelper.cageHoldEndWarnings(primaryCage, holdCage, enddate);
         for (var i = 0; i < tooSmall.size(); i++) {
             EHR.Server.Utils.addError(scriptErrors, 'enddate', String(tooSmall.get(i)), 'WARN');
         }

@@ -4029,15 +4029,6 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         assertCageHoldBlocksHousing(holdCage, beforeOpened, opened, false);
         assertCageHoldBlocksHousing(primaryCage, new Date(), null, false);
 
-        log("Verifying the cage picker hides only the hold cage");
-        SelectRowsCommand pickerSelect = new SelectRowsCommand("ehr_lookups", "cage");
-        pickerSelect.addFilter(new Filter("room", room));
-        pickerSelect.addFilter(new Filter("hold/secondary", true, Filter.Operator.NEQ_OR_NULL));
-        Set<Object> pickable = new HashSet<>();
-        for (Map<String, Object> row : pickerSelect.execute(getApiHelper().getConnection(), getContainerPath()).getRows())
-            pickable.add(row.get("location"));
-        assertEquals("Wrong cages offered for housing", Set.of(primaryCage, spareCage), pickable);
-
         log("Verifying both cages report the pair's space and requirements but list only their own animals");
         Map<String, Map<String, Object>> cages = new HashMap<>();
         SelectRowsCommand select = new SelectRowsCommand("ehr_lookups", "cageRequirements");

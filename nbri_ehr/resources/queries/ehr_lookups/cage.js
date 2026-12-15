@@ -72,6 +72,12 @@ function beforeDelete(row, errors) {
             if (currentlyHoused > 0) {
                 errors[null] = 'Cannot delete. There are ' + currentlyHoused + ' animals currently housed in this cage.';
             }
+            else {
+                let held = triggerHelper.cageHoldsActiveOnDelete(row.location);
+                if (held) {
+                    errors[null] = held;
+                }
+            }
         }
     }
 }
