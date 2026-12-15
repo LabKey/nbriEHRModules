@@ -37,7 +37,6 @@ import org.labkey.api.ehr.security.EHRBehaviorEntryPermission;
 import org.labkey.api.ehr.security.EHRClinicalEntryPermission;
 import org.labkey.api.ehr.security.EHRDataEntryPermission;
 import org.labkey.api.ehr.security.EHRPathologyEntryPermission;
-import org.labkey.api.ehr.table.AllUsersForeignKey;
 import org.labkey.api.ehr.table.AssignmentAtTimeColumns;
 import org.labkey.api.ehr.table.AssignmentAtTimeColumns.AtTimeColumn;
 import org.labkey.api.ehr.table.FixedWidthDisplayColumn;
@@ -53,6 +52,7 @@ import org.labkey.api.query.ExprColumn;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.query.FilteredTable;
 import org.labkey.api.query.QueryForeignKey;
+import org.labkey.api.query.UserIdQueryForeignKey;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
 import org.labkey.api.study.Dataset;
@@ -998,7 +998,7 @@ public class NBRI_EHRCustomizer extends AbstractTableCustomizer
                 UserSchema us = getEHRUserSchema(ti, "core");
                 if (us != null)
                 {
-                    col.setFk(new AllUsersForeignKey(us, ti.getContainerFilter(), "UserId"));
+                    col.setFk(new UserIdQueryForeignKey(ti.getUserSchema(), ti.getContainerFilter(), us.getUser(), us.getContainer(), true));
                 }
             }
             if ("orderedby".equalsIgnoreCase(col.getName()))
