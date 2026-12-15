@@ -3448,8 +3448,8 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest implements PostgresOnly
         String warning = cancelAlert();
         Assert.assertTrue("Delete confirmation does not warn about the reopened records: " + warning,
                 warning.contains("records closed on this date will be reopened"));
-        Assert.assertTrue("Delete confirmation does not list the animal with necropsy data: " + warning,
-                warning.contains("will NOT be removed") && warning.contains(animalId));
+        Assert.assertTrue("Delete confirmation does not list the necropsy data: " + warning,
+                warning.contains("will NOT be removed") && warning.contains(animalId + ": Tissue Disposition"));
         assertEquals("Canceling the delete removed the death", 1, countRows("deaths", new Filter("Id", animalId)));
 
         log("Confirming the delete");
