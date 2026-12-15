@@ -7,17 +7,8 @@
 window.NBRI_EHR = window.NBRI_EHR || {};
 
 NBRI_EHR.DeathDepartureDeleteButton = {
-    PATHOLOGY_DATASETS: {
-        necropsyRequest: 'Necropsy Request',
-        necropsy: 'Necropsy',
-        grossPathology: 'Gross Pathology',
-        tissueMeasurements: 'Tissue Measurements',
-        tissueDisposition: 'Tissue Disposition',
-        preliminaryDiagnoses: 'Preliminary Diagnoses',
-        histology: 'Histology',
-        finalDiagnoses: 'Final Diagnoses',
-        necropsyFinal: 'Necropsy Final'
-    },
+    PATHOLOGY_DATASETS: ['necropsyRequest', 'necropsy', 'grossPathology', 'tissueMeasurements', 'tissueDisposition',
+        'preliminaryDiagnoses', 'histology', 'finalDiagnoses', 'necropsyFinal'],
 
     // Deleting a death or departure reopens the records it closed; necropsy and pathology data is left for the user to scrub.
     deleteSelected: function(dataRegion, queryName){
@@ -39,51 +30,43 @@ NBRI_EHR.DeathDepartureDeleteButton = {
                     if (row.Id && ids.indexOf(row.Id) === -1)
                         ids.push(row.Id);
                 });
-                me.findPathologyData(ids, function(found){
-                    me.confirmAndDelete(dataRegion, queryName, lsids, found);
+                me.findIdsWithPathologyData(ids, function(pathologyIds){
+                    me.confirmAndDelete(dataRegion, queryName, lsids, pathologyIds);
                 });
             },
             failure: me.onFailure
         });
     },
 
-    findPathologyData: function(ids, callback){
+    findIdsWithPathologyData: function(ids, callback){
         if (!ids.length){
             callback([]);
             return;
         }
 
         var idList = ids.map(LABKEY.Query.sqlStringLiteral).join(', ');
-        var sql = Object.keys(this.PATHOLOGY_DATASETS).map(function(queryName){
-            return "SELECT DISTINCT Id, '" + queryName + "' AS queryName FROM study." + queryName + " WHERE Id IN (" + idList + ")";
+        var sql = this.PATHOLOGY_DATASETS.map(function(queryName){
+            return "SELECT Id FROM study." + queryName + " WHERE Id IN (" + idList + ")";
         }).join(' UNION ');
 
         LABKEY.Query.executeSql({
             schemaName: 'study',
             sql: sql,
             success: function(results){
-                callback(results.rows);
+                callback(results.rows.map(function(row){ return row.Id; }).sort());
             },
             failure: this.onFailure
         });
     },
 
-    confirmAndDelete: function(dataRegion, queryName, lsids, pathologyRows){
+    confirmAndDelete: function(dataRegion, queryName, lsids, pathologyIds){
         var msg = 'Are you sure you want to delete the selected record' + (lsids.length > 1 ? 's' : '') + '? '
                 + 'The housing, assignment and other records closed on this date will be reopened.';
 
-        if (pathologyRows.length){
-            var byId = {};
-            pathologyRows.forEach(function(row){
-                byId[row.Id] = byId[row.Id] || [];
-                byId[row.Id].push(this.PATHOLOGY_DATASETS[row.queryName]);
-            }, this);
-
-            msg += '\n\nNecropsy and pathology data exists and will NOT be removed. You will have to scrub it manually:\n';
-            Object.keys(byId).sort().forEach(function(id){
-                msg += '\n' + id + ': ' + byId[id].join(', ');
-            });
-            msg += '\n\nDo you want to proceed?';
+        if (pathologyIds.length){
+            msg += '\n\nNecropsy and pathology data exists for these animals and will NOT be removed. You will have to scrub it manually:\n\n'
+                    + pathologyIds.join(', ')
+                    + '\n\nDo you want to proceed?';
         }
 
         if (!window.confirm(msg))
