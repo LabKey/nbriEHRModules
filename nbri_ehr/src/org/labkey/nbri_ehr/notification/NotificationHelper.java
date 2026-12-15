@@ -17,7 +17,7 @@ package org.labkey.nbri_ehr.notification;
 
 import jakarta.annotation.Nullable;
 import org.labkey.api.data.Container;
-import org.labkey.api.settings.AppProps;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.settings.LookAndFeelProperties;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
@@ -37,15 +37,10 @@ public class NotificationHelper
             formattedValue = value;
         }
 
-        if (isId)
+        if (isId && null != value)
         {
-            String idLink = AppProps.getInstance().getBaseServerUrl() +
-                    AppProps.getInstance().getContextPath() +
-                    c.getPath() +
-                    "/ehr-participantView.view?participantId=" + formattedValue +
-                    "&inputType:singleSubject&showReport:0&activeReport:snapshot";
-
-            formattedValue = "<a href=\"" + idLink + "\">" + formattedValue + "</a>";
+            ActionURL idUrl = new ActionURL("ehr", "participantView", c).addParameter("participantId", value);
+            formattedValue = EmailLinks.link(value, idUrl).toString();
         }
 
         if (isHeader)
@@ -76,7 +71,7 @@ public class NotificationHelper
             ActionURL url = new ActionURL("nbri_ehr", "cageDetails", c).addParameter("room", room);
             if (null != location)
                 url.addParameter("cage", location);
-            formattedValue = "<a href=\"" + PageFlowUtil.filter(AppProps.getInstance().getBaseServerUrl() + url.getLocalURIString()) + "\">" + formattedValue + "</a>";
+            formattedValue = EmailLinks.link(value, url).toString();
         }
         return "<td style=\"" + NOTIFICATION_GRID_TD_STYLE + "\">" + formattedValue + "</td>";
     }

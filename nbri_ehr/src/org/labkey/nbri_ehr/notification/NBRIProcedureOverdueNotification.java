@@ -20,11 +20,11 @@ import org.labkey.api.data.Container;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
-import org.labkey.api.settings.AppProps;
 
 import java.util.Date;
 import java.util.List;
@@ -75,9 +75,7 @@ public class NBRIProcedureOverdueNotification extends AbstractEHRNotification
 
         html.append("<br/>");
 
-        String procOverdueReportLink = AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + c.getPath() + "/query-executeQuery.view?schemaName=study&query.queryName=prcOverdue";
-        html.append("<a href='").append(procOverdueReportLink).append("'>");
-        html.append("Click here to view Overdue Procedures report with additional actions.</a>");
+        html.append(EmailLinks.link("Click here to view Overdue Procedures report with additional actions.", getExecuteQueryUrl(c, "study", "prcOverdue", null)));
 
         html.append("</html>");
         return html.toString();

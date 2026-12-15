@@ -45,6 +45,7 @@ import org.labkey.api.ehr.EHRService;
 import org.labkey.api.ehr.demographics.AnimalRecord;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 import org.labkey.api.ehr.security.EHRVeterinarianPermission;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.ldk.notification.NotificationService;
 import org.labkey.api.query.BatchValidationException;
 import org.labkey.api.query.DuplicateKeyException;
@@ -58,7 +59,6 @@ import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
 import org.labkey.api.security.UserManager;
 import org.labkey.api.security.UserPrincipal;
-import org.labkey.api.settings.AppProps;
 import org.labkey.api.settings.LookAndFeelProperties;
 import org.labkey.api.exp.api.StorageProvisioner;
 import org.labkey.api.study.Dataset;
@@ -898,8 +898,6 @@ public class NBRI_EHRTriggerHelper
     /** With finalRecords set, reports the animal's last housing and assignments instead of its active ones. */
     private void appendAnimalDetails(StringBuilder html, String id, final Container container, boolean finalRecords)
     {
-        String url = AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + "/ehr" + container.getPath() + "/participantView.view?participantId=" + id;
-
         String tdFieldStyle = "\"border: 1px solid #000000;padding:5px;background-color:lightgray\"";
         String tdValueStyle = "\"border: 1px solid #000000;padding:5px;\"";
 
@@ -918,8 +916,8 @@ public class NBRI_EHRTriggerHelper
         html.append("<tr><td style=").append(tdFieldStyle).append(">").append("Protocol").append("</td>").append("<td style=").append(tdValueStyle).append(">").append(PageFlowUtil.filter(getProtocol(id, finalRecords))).append("</td></tr>");
         html.append("</table>");
         html.append("<br>");
-        html.append("<a href='").append(url).append("'>");
-        html.append("Click here to view this animal's clinical details</a><br>");
+        ActionURL url = new ActionURL("ehr", "participantView", container).addParameter("participantId", id);
+        html.append(EmailLinks.link("Click here to view this animal's clinical details", url)).append("<br>");
     }
 
     private SimpleFilter getRecordFilter(String id, boolean finalRecords)

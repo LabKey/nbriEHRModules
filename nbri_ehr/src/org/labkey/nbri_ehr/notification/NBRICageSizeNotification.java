@@ -23,11 +23,12 @@ import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.security.User;
-import org.labkey.api.settings.AppProps;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.util.Date;
 import java.util.HashSet;
@@ -129,11 +130,9 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
         }
         sb.append("</table>");
 
-        String reportURL = AppProps.getInstance().getBaseServerUrl() +
-                AppProps.getInstance().getContextPath() +
-                c.getPath() +
-                "/ehr-animalHistory.view#inputType:none&showReport:0&activeReport:cageReqs";
-        sb.append("<br/><p><a href=\"").append(reportURL).append("\">View cage size requirements for all animals</a></p>");
+        ActionURL reportURL = new ActionURL("ehr", "animalHistory", c);
+        reportURL.setFragment("inputType:none&showReport:0&activeReport:cageReqs");
+        sb.append("<br/><p>").append(EmailLinks.link("View cage size requirements for all animals", reportURL)).append("</p>");
         sb.append("<p style=\"font-size:x-small;\">* Required area is the sum of each cage occupant's minimum floor area for its weight. Area surplus is the cage type's floor area minus the required area. Infants under 6 months and animals with no recorded weight are not counted.</p>");
         sb.append("<p style=\"font-size:x-small;\">** Required height is the minimum height for the heaviest occupant. Height surplus is the height of a single cage unit minus the required height, so cages with vertical access may be flagged while still providing adequate space.</p>");
 
