@@ -1,11 +1,25 @@
-Category	Meaning	Description	Date Disabled	ObjectId
-Behavioral	Behavioral FLAG 1	Behavioral FLAG 1		
-Capture	Capture FLAG 1	Capture FLAG 1		
-Clinical	Clinical FLAG 1	Clinical FLAG 1		
-Experimental	Experimental FLAG 1	Experimental FLAG 1		
-Genetics	Genetics FLAG 1	Genetics FLAG 1		
-Hold	Hold FLAG 1	Hold FLAG 1		
-Reproduction	Reproduction FLAG 1	Reproduction FLAG 1		
-Socially housed	Socially housed FLAG 1	Socially housed FLAG 1		
-Status	Status FLAG 1	Status FLAG 1		
-Training	Training FLAG 1	Training FLAG 1		
+Category	value	Description	Date Disabled	ObjectId
+Behavioral	ALFA	ALPHA MALE/FEMALE		
+Behavioral	AG+	AGGRESSIVE		
+Capture	SQZ	SQUEEZE CAGE ONLY		
+Capture	NOPC	NO POLE AND COLLAR		
+Clinical	CDIA	CHRONIC DIARRHEA		
+Clinical	ARI	ARTHRITIS		
+Clinical	ATBR	AVIAN TB REACTOR		
+Colony Management	CG4	CAGE 4 QUALIFIED		
+Colony Management	ACQ2	REACQUIRED AFTER SHIPMENT		
+Experimental	CHIP	TEMPERATURE CHIP IMPLANT		
+Experimental	ADLB	AD LIBITUM DIET		
+Genetics	GENO	GENOTYPED		
+Health Status	LVL1	SPF LEVEL 1-{Negative: SIV, STLV1, SRV, & Herpes B}		
+Health Status	CMV-	CMV- {Positive: Herpes B, Negative: CMV}		
+Hold	HOMI	HOLD FOR MIA01 GROUP FORMATIONS		
+Reproduction	DEPO	TREATED WITH DEPOPROVERA		
+Reproduction	CRYP	CRYPTORCHID		
+Secondary	BB75	Infant BioBehavioral Assessment Program		
+Shipment	SHIP	HOLD FOR ANIMAL SHIPMENT		
+Socially housed	PAIR	PAIR HOUSED		
+Status	QUAR	QUARANTINE		
+Status	AVL	AVAILABLE		
+Training	CHAT	CHAIR TRAINED		
+Training	PRT	TRAINING IN PROGRESS		
