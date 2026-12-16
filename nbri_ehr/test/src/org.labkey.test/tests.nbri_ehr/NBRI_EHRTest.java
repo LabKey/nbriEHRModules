@@ -65,6 +65,7 @@ import org.labkey.test.util.ext4cmp.Ext4ComboRef;
 import org.labkey.test.util.ext4cmp.Ext4FieldRef;
 import org.labkey.test.util.ext4cmp.Ext4GridRef;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import java.io.BufferedReader;
@@ -72,6 +73,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -114,6 +116,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     private static final String PROTOCOL_EXPIRATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIProtocolExpirationNotification";
     private static final String DAILY_HEALTH_URGENT_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDailyHealthUrgentNotification";
     private static final String CAGE_SIZE_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRICageSizeNotification";
+    private static final String WEEKLY_CAGE_SIZE_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIWeeklyCageSizeNotification";
     private static final String PROTOCOL_EXPIRATION_SUBJECT = "Protocols expiring in the next 30 days";
     private static final String DATA_VALIDATION_NOTIFICATION = "org.labkey.nbri_ehr.notification.NBRIDataValidationNotification";
     private static final String DATA_VALIDATION_SUBJECT = "Data Validation Notification";
@@ -173,9 +176,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     private static final String ROOMLESS_CAGE = cageLocation("R1", ROOMLESS_CAGE_NAME);
     private static final String[] ROOMLESS_ANIMALS = {"CAGE0001", "CAGE0002"};
 
-    // Housed by testSnapshotShowsFullLocation against its own animal, so a sibling test relocating a shared one
-    // cannot change what the snapshot reports.
-    private static final String[] LOCATION_ANIMALS = {"LOC0001"};
+    // Given its own housing and protocol and project assignments by testSnapshotDemographicsFormat, so a sibling test
+    // changing a shared animal cannot change what the snapshot reports.
+    private static final String[] SNAPSHOT_ANIMALS = {"SNAP0001"};
 
     // Housed by testHousingTransferLocationColumns in different cages, so switching the row's Id must change the
     // current location it shows.
@@ -2165,6 +2168,24 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
                 getSnapshotFieldValue(damId, "Pregnant").contains(conceptId));
     }
 
+    @Test
+    public void testSnapshotFlagLinks()
+    {
+        String flag = "CDIA";
+
+        ParticipantViewPage.beginAt(this, "44444");
+        WebElement flagLink = Locator.tagWithClass("a", "nbri-flag-value-link").withText(flag)
+                .waitForElement(getDriver(), WAIT_FOR_JAVASCRIPT);
+        // The link opens a new tab, so follow its target in this one
+        beginAt(flagLink.getAttribute("href"));
+
+        // Sample data also holds ended CDIA flags for 44444 and TEST5904521, which the link must exclude
+        DataRegionTable table = new DataRegionTable("query", this);
+        List<String> ids = new ArrayList<>(table.getColumnDataAsText("Id"));
+        Collections.sort(ids);
+        Assert.assertEquals("Flag link should list exactly the active " + flag + " flags", Arrays.asList("44444", "44446"), ids);
+    }
+
     /**
      * Reads one field from the Animal Details snapshot panel, which renders Ext4 displayfields rather than a grid, so
      * there is no page object to read through. The value arrives from the demographics cache after the page settles,
@@ -3876,20 +3897,24 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         beginAt(WebTestHelper.buildURL("nbri_ehr", getContainerPath(), "cageDetails", Map.of("room", room, "cage", quadCage)));
         waitForText("Cage Volume (cu ft)", "Area Surplus (sq ft)", "Height Surplus (in)");
 
-        log("Verifying the notification lists animals changed today whose cage is out of compliance");
-        enableNotification(CAGE_SIZE_NOTIFICATION);
-        // re-enabling the recorder clears the messages already captured, so only this send is found
-        enableEmailRecorder();
-        NotificationAdminPage.beginAt(this, getContainerPath()).clickManuallyTriggerEmail(CAGE_SIZE_NOTIFICATION);
-        goToModule("Dumbster");
-        waitForTextWithRefresh(WAIT_FOR_PAGE + WAIT_FOR_JAVASCRIPT, "Cage Size Alert");
-        EmailRecordTable notifications = new EmailRecordTable(this);
-        notifications.clickMessage(notifications.getMessageWithSubjectContaining("Cage Size Alert"));
-        String body = notifications.getMessageWithSubjectContaining("Cage Size Alert").getBody();
+        log("Verifying the daily notification lists animals changed today whose cage is out of compliance");
+        assertCageSizeNotification(CAGE_SIZE_NOTIFICATION, "Cage Size Alert",
+                "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight or housing changes in the past 24 hours.");
+
+        log("Verifying the weekly notification lists animals whose cage is out of compliance");
+        assertCageSizeNotification(WEEKLY_CAGE_SIZE_NOTIFICATION, "Weekly Cage Size Report",
+                "Below is a list of all animals whose cage does not meet cage size requirements.");
+    }
+
+    private void assertCageSizeNotification(String notification, String subject, String intro)
+    {
+        enableNotification(notification);
+        String body = sendNotification(notification, subject);
+        Assert.assertTrue(subject + " is missing its intro: " + body, body.contains(intro));
         for (String animalId : List.of(CAGE_SIZE_ADULT, CAGE_SIZE_TALL))
-            Assert.assertTrue("Notification is missing " + animalId + ": " + body, body.contains(animalId));
+            Assert.assertTrue(subject + " is missing " + animalId + ": " + body, body.contains(animalId));
         for (String animalId : List.of(CAGE_SIZE_FALLBACK, CAGE_SIZE_NO_HEIGHT))
-            Assert.assertFalse("Notification listed compliant " + animalId + ": " + body, body.contains(animalId));
+            Assert.assertFalse(subject + " listed compliant " + animalId + ": " + body, body.contains(animalId));
     }
 
     private void insertWeights(Map<String, Number> weights)
@@ -3937,18 +3962,32 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     }
 
     @Test
-    public void testSnapshotShowsFullLocation() throws Exception
+    public void testSnapshotDemographicsFormat() throws Exception
     {
-        createAliveAnimals(LOCATION_ANIMALS);
+        String animalId = SNAPSHOT_ANIMALS[0];
+        LocalDate today = LocalDate.now();
+        // Born on the first of a month so no field of the age borrows from another
+        LocalDate birth = today.minusYears(2).minusMonths(3).withDayOfMonth(1);
+        LocalDate assigned = today.minusDays(10);
+        Date assignedDate = Date.from(assigned.atStartOfDay(ZoneId.systemDefault()).toInstant());
 
-        log("Housing an animal against a cage location");
-        houseAnimals(LOCATION_ANIMALS, CAGE_IN_R1);
+        createAliveAnimals(SNAPSHOT_ANIMALS, Date.from(birth.atStartOfDay(ZoneId.systemDefault()).toInstant()));
+        houseAnimals(SNAPSHOT_ANIMALS, CAGE_IN_R1);
+        getApiHelper().deleteAllRecords("study", "protocolAssignment", new Filter("Id", animalId));
+        getApiHelper().deleteAllRecords("study", "Assignment", new Filter("Id", animalId));
+        saveRows("protocolAssignment", new String[]{"Id", "date", "enddate", "protocol", "performedby"},
+                new Object[][]{{animalId, assignedDate, null, PROTOCOL_ID, 1004}});
+        saveRows("Assignment", new String[]{"Id", "date", "enddate", "project", "performedby"},
+                new Object[][]{{animalId, assignedDate, null, PROTOCOL_PROJECT_ID, 1004}});
 
-        log("Verifying Animal Details reports the room-qualified location rather than the bare cage");
-        // The panel appends the housing date, so the location is a prefix of the field rather than the whole of it.
-        String location = getSnapshotFieldValue(LOCATION_ANIMALS[0], "Location");
-        Assert.assertTrue("Animal Details reported an unexpected location: " + location,
-                location.startsWith(CAGE_IN_R1));
+        log("Verifying Animal Details formats location, species, age, and assignment start dates");
+        String startDate = " (" + assigned.format(_dateFormat) + ")";
+        assertEquals("Wrong location", CAGE_IN_R1 + " (" + today.format(_dateFormat) + ")", getSnapshotFieldValue(animalId, "Location"));
+        Period age = Period.between(birth, today);
+        assertEquals("Wrong species", "[MMU] Rhesus Macaque", getSnapshotFieldValue(animalId, "Species"));
+        assertEquals("Wrong age", String.format("%02d:%02d:%02d", age.getYears(), age.getMonths(), age.getDays()), getSnapshotFieldValue(animalId, "Age"));
+        assertEquals("Wrong protocol", PROTOCOL_ID + " - " + INVES_LAST_NAME + startDate, getSnapshotFieldValue(animalId, "Protocol"));
+        assertEquals("Wrong project", PROTOCOL_PROJECT_ID + startDate, getSnapshotFieldValue(animalId, "Project"));
     }
 
     @Test
