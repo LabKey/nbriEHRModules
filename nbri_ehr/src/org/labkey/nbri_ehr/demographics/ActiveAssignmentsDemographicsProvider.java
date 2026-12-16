@@ -40,6 +40,7 @@ public class ActiveAssignmentsDemographicsProvider extends AbstractListDemograph
         keys.add(FieldKey.fromString("Id"));
         keys.add(FieldKey.fromString("project"));
         keys.add(FieldKey.fromString("project/name"));
+        keys.add(FieldKey.fromString("date"));
 
         return keys;
     }

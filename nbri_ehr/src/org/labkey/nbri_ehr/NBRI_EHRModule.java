@@ -58,6 +58,7 @@ import org.labkey.nbri_ehr.demographics.ActiveConceptionsDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ActiveFlagsDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ActiveGroupsDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.ActiveTreatmentsDemographicsProvider;
+import org.labkey.nbri_ehr.demographics.AgeDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.CagematesDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.HousingDemographicsProvider;
 import org.labkey.nbri_ehr.demographics.MostRecentBCSDemographicsProvider;
@@ -73,6 +74,7 @@ import org.labkey.nbri_ehr.notification.NBRINecropsyRequestNotification;
 import org.labkey.nbri_ehr.notification.NBRIPregnancyOutcomeNotification;
 import org.labkey.nbri_ehr.notification.NBRIProcedureOverdueNotification;
 import org.labkey.nbri_ehr.notification.NBRIProtocolExpirationNotification;
+import org.labkey.nbri_ehr.notification.NBRIWeeklyCageSizeNotification;
 import org.labkey.nbri_ehr.query.NBRI_EHRUserSchema;
 import org.labkey.nbri_ehr.security.NBRIEHRVetTechRole;
 import org.labkey.nbri_ehr.table.NBRI_EHRCustomizer;
@@ -152,6 +154,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         ehrService.registerDemographicsProvider(new NecropsyStatusDemographicsProvider(this));
         ehrService.registerDemographicsProvider(new ActiveConceptionsDemographicsProvider(this));
         ehrService.registerDemographicsProvider(new MostRecentBCSDemographicsProvider(this));
+        ehrService.registerDemographicsProvider(new AgeDemographicsProvider(this));
 
         EHRService.get().registerHistoryDataSource(new AnimalGroupsDataSource(this));
         EHRService.get().registerHistoryDataSource(new AnimalGroupsEndDataSource(this));
@@ -230,6 +233,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         NotificationService.get().registerNotification(new NBRIDailyHealthUrgentNotification(this));
         NotificationService.get().registerNotification(new NBRIDataValidationNotification(this));
         NotificationService.get().registerNotification(new NBRICageSizeNotification(this));
+        NotificationService.get().registerNotification(new NBRIWeeklyCageSizeNotification(this));
         // TODO: register NBRINecropsyPreliminaryNotification and NBRINecropsyFinalNotification once they can carry the printable necropsy report
 
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Printable Necropsy Report", this, DetailsURL.fromString("/nbri_ehr-necropsyReport.view"), "Pathology");

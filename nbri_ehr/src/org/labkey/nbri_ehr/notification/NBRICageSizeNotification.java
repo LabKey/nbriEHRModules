@@ -30,16 +30,19 @@ import org.labkey.api.security.User;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 public class NBRICageSizeNotification extends AbstractEHRNotification
 {
     private static final String OUT_OF_SIZE_QUERY = "cageSizeReqsOOS";
     private static final String HIGHLIGHT_STYLE = "background-color:#FF7377";
+    private static final String NO_ANIMALS_OUT_OF_COMPLIANCE = "No Animals Out of Cage Size Compliance";
 
     public NBRICageSizeNotification(Module owner)
     {
@@ -67,7 +70,7 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     @Override
     public String getDescription()
     {
-        return "Daily notification of animals whose weight or housing changed in the past day and whose cage no longer meets cage size requirements";
+        return "Daily notification of animals whose cage no longer meets cage size requirements after an occupant's weight or housing changed in the past day";
     }
 
     @Override
@@ -77,23 +80,20 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     }
 
     @Override
-    public @Nullable String getMessageBodyHTML(Container c, User u)
+    public String getMessageBodyHTML(Container c, User u)
     {
-        Set<String> changedIds = getRecentlyChangedIds(c, u);
-        if (changedIds.isEmpty())
-            return null;
+        ActionURL reportURL = new ActionURL("ehr", "animalHistory", c);
+        reportURL.setFragment("inputType:none&showReport:0&activeReport:cageReqs");
+        String reportLink = "<p>" + EmailLinks.link("View cage size requirements for all animals", reportURL) + "</p>";
 
-        TableInfo ti = getStudySchema(c, u).getTable(OUT_OF_SIZE_QUERY);
-        if (ti == null)
-            throw new IllegalStateException("Expected '" + OUT_OF_SIZE_QUERY + "' query for the cage size notification");
-
-        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("Id"), changedIds, CompareType.IN);
-        TableSelector ts = new TableSelector(ti, filter, new Sort("sqFtSurplus"));
-        if (!ts.exists())
-            return null;
+        Set<String> ids = getIdsToReport(c, u);
+        SimpleFilter filter = ids == null ? null : new SimpleFilter(FieldKey.fromString("Id"), ids, CompareType.IN);
+        TableSelector ts = new TableSelector(getOutOfSizeTable(c, u), filter, new Sort("sqFtSurplus"));
+        if ((ids != null && ids.isEmpty()) || !ts.exists())
+            return "<p><b>" + NO_ANIMALS_OUT_OF_COMPLIANCE + "</b></p>" + reportLink;
 
         StringBuilder sb = new StringBuilder();
-        sb.append("<p><b>Below is a list of animals that have had weight or housing changes in the past 24 hours and whose cage does not meet cage size requirements.</b></p>");
+        sb.append("<p><b>").append(getIntro()).append("</b></p>");
 
         sb.append("<table role=\"presentation\" style=\"border-collapse: collapse;\">");
         sb.append("<tr>");
@@ -130,27 +130,51 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
         }
         sb.append("</table>");
 
-        ActionURL reportURL = new ActionURL("ehr", "animalHistory", c);
-        reportURL.setFragment("inputType:none&showReport:0&activeReport:cageReqs");
-        sb.append("<br/><p>").append(EmailLinks.link("View cage size requirements for all animals", reportURL)).append("</p>");
+        sb.append("<br/>").append(reportLink);
         sb.append("<p style=\"font-size:x-small;\">* Required area is the sum of each cage occupant's minimum floor area for its weight. Area surplus is the cage type's floor area minus the required area. Infants under 6 months and animals with no recorded weight are not counted.</p>");
         sb.append("<p style=\"font-size:x-small;\">** Required height is the minimum height for the heaviest occupant. Height surplus is the height of a single cage unit minus the required height, so cages with vertical access may be flagged while still providing adequate space.</p>");
 
         return sb.toString();
     }
 
-    private Set<String> getRecentlyChangedIds(Container c, User u)
+    protected String getIntro()
     {
-        Set<String> ids = new HashSet<>();
+        return "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight or housing changes in the past 24 hours.";
+    }
+
+    /** @return the animals to check, or null to report every animal out of compliance */
+    protected @Nullable Set<String> getIdsToReport(Container c, User u)
+    {
+        Set<String> changedIds = new HashSet<>();
         Date since = new Date(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1));
         SimpleFilter filter = new SimpleFilter(FieldKey.fromString("modified"), since, CompareType.GTE);
         for (String dataset : new String[]{"weight", "housing"})
         {
             TableInfo ti = getStudySchema(c, u).getTable(dataset);
             if (ti != null)
-                ids.addAll(new TableSelector(ti, PageFlowUtil.set("Id"), filter, null).getArrayList(String.class));
+                changedIds.addAll(new TableSelector(ti, PageFlowUtil.set("Id"), filter, null).getArrayList(String.class));
         }
-        return ids;
+        if (changedIds.isEmpty())
+            return changedIds;
+
+        // Compliance is per cage, so a change to one occupant can put its unchanged cagemates out of compliance too.
+        Collection<Map<String, Object>> outOfSize = new TableSelector(getOutOfSizeTable(c, u), PageFlowUtil.set("Id", "cage"), null, null).getMapCollection();
+        Set<Object> changedCages = outOfSize.stream()
+                .filter(row -> changedIds.contains(toString(row.get("Id"))))
+                .map(row -> row.get("cage"))
+                .collect(Collectors.toSet());
+        return outOfSize.stream()
+                .filter(row -> changedCages.contains(row.get("cage")))
+                .map(row -> toString(row.get("Id")))
+                .collect(Collectors.toSet());
+    }
+
+    private TableInfo getOutOfSizeTable(Container c, User u)
+    {
+        TableInfo ti = getStudySchema(c, u).getTable(OUT_OF_SIZE_QUERY);
+        if (ti == null)
+            throw new IllegalStateException("Expected '" + OUT_OF_SIZE_QUERY + "' query for the cage size notification");
+        return ti;
     }
 
     private static void appendSurplusCell(Container c, StringBuilder sb, Object surplus)
