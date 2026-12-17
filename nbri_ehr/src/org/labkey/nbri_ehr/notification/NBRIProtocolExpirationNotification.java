@@ -21,15 +21,16 @@ import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
-import org.labkey.api.settings.AppProps;
-import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 public class NBRIProtocolExpirationNotification extends AbstractEHRNotification
@@ -76,9 +77,7 @@ public class NBRIProtocolExpirationNotification extends AbstractEHRNotification
             html.append("<h4>No protocols expiring in the next ").append(DAYS_AHEAD).append(" days</h4>");
         }
 
-        String activeProtocolsUrl = AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + c.getPath() +
-                "/query-executeQuery.view?schemaName=ehr&query.queryName=protocol&query.viewName=Active%20Protocols";
-        html.append("<br/><a href=\"").append(PageFlowUtil.filter(activeProtocolsUrl)).append("\">All Active Protocols</a>");
+        html.append("<br/>").append(EmailLinks.link("All Active Protocols", getExecuteQueryUrl(c, "ehr", "protocol", "Active Protocols")));
 
         html.append("</html>");
         return html.toString();
@@ -116,10 +115,8 @@ public class NBRIProtocolExpirationNotification extends AbstractEHRNotification
 
     private String getProtocolLink(Container c, ExpiringProtocol protocol)
     {
-        String url = AppProps.getInstance().getBaseServerUrl() + AppProps.getInstance().getContextPath() + c.getPath() +
-                "/ehr-protocolDetails.view?protocol=" + PageFlowUtil.encode(protocol.getProtocol());
-
-        return "<a href=\"" + PageFlowUtil.filter(url) + "\">" + PageFlowUtil.filter(protocol.getDisplayName()) + "</a>";
+        ActionURL url = new ActionURL("ehr", "protocolDetails", c).addParameter("protocol", protocol.getProtocol());
+        return EmailLinks.link(Objects.toString(protocol.getDisplayName(), ""), url).toString();
     }
 
     private List<ExpiringProtocol> getExpiringProtocols(Container c, User u) throws IllegalStateException

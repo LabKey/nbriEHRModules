@@ -23,11 +23,12 @@ import org.labkey.api.data.Sort;
 import org.labkey.api.data.TableInfo;
 import org.labkey.api.data.TableSelector;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
+import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.module.Module;
 import org.labkey.api.query.FieldKey;
 import org.labkey.api.security.User;
-import org.labkey.api.settings.AppProps;
 import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.view.ActionURL;
 
 import java.util.Collection;
 import java.util.Date;
@@ -81,11 +82,9 @@ public class NBRICageSizeNotification extends AbstractEHRNotification
     @Override
     public String getMessageBodyHTML(Container c, User u)
     {
-        String reportURL = AppProps.getInstance().getBaseServerUrl() +
-                AppProps.getInstance().getContextPath() +
-                c.getPath() +
-                "/ehr-animalHistory.view#inputType:none&showReport:0&activeReport:cageReqs";
-        String reportLink = "<p><a href=\"" + reportURL + "\">View cage size requirements for all animals</a></p>";
+        ActionURL reportURL = new ActionURL("ehr", "animalHistory", c);
+        reportURL.setFragment("inputType:none&showReport:0&activeReport:cageReqs");
+        String reportLink = "<p>" + EmailLinks.link("View cage size requirements for all animals", reportURL) + "</p>";
 
         Set<String> ids = getIdsToReport(c, u);
         SimpleFilter filter = ids == null ? null : new SimpleFilter(FieldKey.fromString("Id"), ids, CompareType.IN);
