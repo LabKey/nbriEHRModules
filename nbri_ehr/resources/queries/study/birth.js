@@ -172,7 +172,8 @@ EHR.Server.TriggerManager.registerHandlerForQuery(EHR.Server.TriggerManager.Even
                     taskid: row.taskid,
                     qcstate: row.qcstate,
                     reason: 'Husbandry',
-                    performedby: row.performedby
+                    performedby: row.performedby,
+                    dam: knownParent(row['Id/demographics/dam'])
                 }
 
                 var housingErrors = triggerHelper.createHousingRecord(row.Id, housingRec, "birth");

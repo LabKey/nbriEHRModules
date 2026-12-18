@@ -16,6 +16,7 @@ SELECT
     h.cage,
     h.qcstate,
     r.cage_type,
+    r.heldWith,
     r.TotalAnimals,
     r.totalRequiredSqFt,
     r.cageSqFt,

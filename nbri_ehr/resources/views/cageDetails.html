@@ -22,6 +22,10 @@
                     style: 'padding-bottom: 20px;'
         },{
             tag: 'div',
+                    id :'cageHolds_' + webpart.wrapperDivId,
+                    style: 'padding-bottom: 20px;'
+        },{
+            tag: 'div',
                     id :'allAnimals_' + webpart.wrapperDivId
         }];
 
@@ -36,7 +40,7 @@
             detailFilterArray.push(LABKEY.Filter.create('location', LABKEY.ActionURL.getParameter('cage'), LABKEY.Filter.Types.EQUAL));
         }
 
-        var cageColumns = 'cage,room,room/building,room/building/area,indoor_outdoor,cage_type,' +
+        var cageColumns = 'cage,room,room/building,room/building/area,indoor_outdoor,cage_type,hold/heldWith,hold/holdStatus,' +
                 'cageRequirements/cageSqFt,cageRequirements/cageHeight,cageRequirements/TotalAnimals,' +
                 'cageRequirements/sqFtPerAnimal,cageRequirements/animalsPerSqFt,' +
                 'cageRequirements/cageCuFt,cageRequirements/cuFtPerAnimal,cageRequirements/animalsPerCuFt,' +
@@ -66,6 +70,16 @@
                 columns: cageColumns,
             }).render('cageDetails_' + webpart.wrapperDivId);
         }
+
+        // Not read-only: inserting and editing go to the cage hold form.
+        new LABKEY.QueryWebPart({
+            title: 'Cage Holds In This Room',
+            schemaName: 'nbri_ehr',
+            queryName: 'cageHolds',
+            filterArray: [LABKEY.Filter.create('room', LABKEY.ActionURL.getParameter('room'), LABKEY.Filter.Types.EQUAL)],
+            sort: '-date',
+            frame: 'portal'
+        }).render('cageHolds_' + webpart.wrapperDivId);
 
         LDK.Utils.getReadOnlyQWP({
             title: 'All Animals Ever Housed',

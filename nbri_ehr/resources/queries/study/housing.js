@@ -61,6 +61,15 @@ function onInit(event, helper){
 function onUpsert(helper, scriptErrors, row, oldRow){
     presenceChecks.verifyAnimalPresent(helper, scriptErrors, row, oldRow, 'Housing');
 
+    // Animals already in the hold cage when the hold started stay, and their records stay editable.
+    if (!helper.isETL() && !helper.getExtraContext().birthHousing && row.cage && row.date) {
+        var holdMsg = triggerHelper.housingBlockedByCageHold(row.Id || (oldRow ? oldRow.Id : null) || null, row.objectid || (oldRow ? oldRow.objectid : null) || null, row.cage, row.date, row.enddate || null,
+                oldRow && oldRow.cage ? String(oldRow.cage) : null, oldRow ? oldRow.date || null : null, oldRow ? oldRow.enddate || null : null);
+        if (holdMsg) {
+            EHR.Server.Utils.addError(scriptErrors, 'cage', String(holdMsg), 'ERROR');
+        }
+    }
+
     //verify we dont have 2 opened records for the same ID
     if (!helper.isETL() && !row.enddate && row.Id){
         var map = helper.getProperty('housingInTransaction');
