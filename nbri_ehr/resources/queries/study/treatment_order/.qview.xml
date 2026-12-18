@@ -26,6 +26,6 @@
         <column name="endTreatmentOrderedBy" />
     </columns>
     <sorts>
-        <sort column="date"/>
+        <sort column="date" descending="true"/>
     </sorts>
 </customView>
