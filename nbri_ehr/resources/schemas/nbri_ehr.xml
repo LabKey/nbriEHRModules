@@ -363,6 +363,7 @@
         <!-- The EHR form shows warnings (occupied hold cage, overcrowding on close) that a plain grid save would drop. -->
         <insertUrl>/ehr/dataEntryFormForQuery.view?schemaName=nbri_ehr&amp;queryName=cageHolds&amp;rowid=</insertUrl>
         <updateUrl>/ehr/dataEntryFormForQuery.view?schemaName=nbri_ehr&amp;queryName=cageHolds&amp;rowid=${rowid}</updateUrl>
+        <importUrl/>
         <columns>
             <column columnName="rowid">
                 <isHidden>true</isHidden>
