@@ -53,6 +53,13 @@ function beforeInsert(row, errors){
 
 function beforeUpdate(row, oldRow, errors){
     onUpsert(row, oldRow, errors);
+
+    if (extraContext.dataSource !== "etl" && row.dateDisabled && !triggerHelper.isSameDay(row.dateDisabled, oldRow.dateDisabled || null)) {
+        let held = triggerHelper.cageHoldsActiveOnDisable(null, row.location || oldRow.location, row.dateDisabled);
+        if (held) {
+            errors['dateDisabled'] = held;
+        }
+    }
 }
 
 function beforeDelete(row, errors) {
@@ -64,6 +71,12 @@ function beforeDelete(row, errors) {
             let currentlyHoused = triggerHelper.totalHousingRecords(row.location);
             if (currentlyHoused > 0) {
                 errors[null] = 'Cannot delete. There are ' + currentlyHoused + ' animals currently housed in this cage.';
+            }
+            else {
+                let held = triggerHelper.cageHoldsActiveOnDelete(row.location);
+                if (held) {
+                    errors[null] = held;
+                }
             }
         }
     }

@@ -10,6 +10,9 @@
         <column name="width"/>
         <column name="height"/>
         <column name="hasTunnel"/>
+        <column name="hold/heldWith"/>
+        <column name="hold/holdStatus"/>
+        <column name="cageRequirements/effectiveSqFt"/>
         <column name="status"/>
         <column name="dateDisabled"/>
     </columns>

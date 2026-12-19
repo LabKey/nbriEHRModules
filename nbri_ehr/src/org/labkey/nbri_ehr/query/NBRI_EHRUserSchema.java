@@ -21,6 +21,7 @@ import org.labkey.api.data.Container;
 import org.labkey.api.data.ContainerFilter;
 import org.labkey.api.data.DbSchema;
 import org.labkey.api.data.TableInfo;
+import org.labkey.api.ehr.security.EHRLocationEditPermission;
 import org.labkey.api.ehr.security.EHRProtocolEditPermission;
 import org.labkey.api.ldk.table.CustomPermissionsTable;
 import org.labkey.api.query.SimpleUserSchema;
@@ -49,6 +50,15 @@ public class NBRI_EHRUserSchema extends SimpleUserSchema
             ti.addPermissionMapping(InsertPermission.class, EHRProtocolEditPermission.class);
             ti.addPermissionMapping(UpdatePermission.class, EHRProtocolEditPermission.class);
             ti.addPermissionMapping(DeletePermission.class, EHRProtocolEditPermission.class);
+            return ti;
+        }
+
+        if ("cageHolds".equalsIgnoreCase(name))
+        {
+            CustomPermissionsTable<?> ti = new CustomPermissionsTable<>(this, schemaTable, cf).init();
+            ti.addPermissionMapping(InsertPermission.class, EHRLocationEditPermission.class);
+            ti.addPermissionMapping(UpdatePermission.class, EHRLocationEditPermission.class);
+            ti.addPermissionMapping(DeletePermission.class, EHRLocationEditPermission.class);
             return ti;
         }
 

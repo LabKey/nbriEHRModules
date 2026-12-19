@@ -42,6 +42,17 @@
                             <fkDisplayColumnName>title</fkDisplayColumnName>
                         </fk>
                     </column>
+                    <column columnName="hold" wrappedColumnName="location">
+                        <columnTitle>Cage Hold</columnTitle>
+                        <isUnselectable>true</isUnselectable>
+                        <shownInInsertView>false</shownInInsertView>
+                        <shownInUpdateView>false</shownInUpdateView>
+                        <fk>
+                            <fkDbSchema>nbri_ehr</fkDbSchema>
+                            <fkTable>cageHoldStatus</fkTable>
+                            <fkColumnName>location</fkColumnName>
+                        </fk>
+                    </column>
                     <column columnName="cageRequirements" wrappedColumnName="location">
                         <columnTitle>Cage Space Requirements</columnTitle>
                         <isUnselectable>true</isUnselectable>
