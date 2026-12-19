@@ -3909,7 +3909,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
 
         log("Verifying the daily notification lists animals changed today whose cage is out of compliance");
         assertCageSizeNotification(CAGE_SIZE_NOTIFICATION, "Cage Size Alert",
-                "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight or housing changes in the past 24 hours.");
+                "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight, housing, or cage hold changes in the past 24 hours.");
 
         log("Verifying the weekly notification lists animals whose cage is out of compliance");
         assertCageSizeNotification(WEEKLY_CAGE_SIZE_NOTIFICATION, "Weekly Cage Size Report",
