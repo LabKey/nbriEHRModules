@@ -238,8 +238,9 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         NotificationService.get().registerNotification(new NBRIWeeklyCageSizeNotification(this));
         // TODO: register NBRINecropsyPreliminaryNotification and NBRINecropsyFinalNotification once they can carry the printable necropsy report
 
-        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Printable Necropsy Report", this, DetailsURL.fromString("/nbri_ehr-necropsyReport.view"), "Pathology");
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Acquisition Report", this, DetailsURL.fromString("/nbri_ehr-acquisitionReport.view"), "Population Overview");
+        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Population Change Summary", this, DetailsURL.fromString("/nbri_ehr-colonyPopulationOverview.view"), "Population Overview");
+        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Census by Date", this, DetailsURL.fromString("/nbri_ehr-censusByDate.view"), "Population Overview");
 
 
         // Ensure N: is mounted if it's configured, as it's being mapped in via a symlink/shortcut, so we can't

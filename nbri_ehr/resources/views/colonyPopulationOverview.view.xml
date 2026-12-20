@@ -1,0 +1,6 @@
+<view xmlns="http://labkey.org/data/xml/view" title="Colony Population Change Summary">
+    <dependencies>
+        <dependency path="ehr.context" />
+        <dependency path="vis/vis"/>
+    </dependencies>
+</view>
