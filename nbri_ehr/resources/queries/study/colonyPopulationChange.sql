@@ -23,7 +23,7 @@ FROM
     FROM study.Birth T1
     WHERE T1.date IS NOT NULL
       AND CAST(COALESCE(StartDate, '1900-01-01') as date) <= T1.date AND CAST(COALESCE(EndDate, curdate()) as date) >= CAST(T1.date as date)
-      AND (Area = 'All' OR T1.housingAtTime.RoomAtTime.area = Area)
+      AND (Area = 'All' OR T1.housingAtTime.RoomAtTime.building.area = Area)
       AND (Building = 'All' OR T1.housingAtTime.RoomAtTime.building = Building)
       AND NOT EXISTS (SELECT 1 FROM study.Arrival arr WHERE arr.id = T1.id)  -- Exclude birth records from animals that arrived
       AND T1.qcstate.publicdata = true
@@ -41,7 +41,7 @@ FROM
     WHERE T2.date IS NOT NULL
       AND T2.qcstate.publicdata = true
       AND CAST(COALESCE(StartDate, '1900-01-01') as date) <= T2.date AND CAST(COALESCE(EndDate, curdate()) as date) >= CAST(T2.date as date)
-      AND (Area = 'All' OR T2.housingAtTime.RoomAtTime.area = Area)
+      AND (Area = 'All' OR T2.housingAtTime.RoomAtTime.building.area = Area)
       AND (Building = 'All' OR T2.housingAtTime.RoomAtTime.building = Building)
 
     UNION ALL
@@ -57,8 +57,15 @@ FROM
     WHERE T3.date IS NOT NULL
       AND T3.qcstate.publicdata = true
       AND CAST(COALESCE(StartDate, '1900-01-01') as date) <= T3.date AND CAST(COALESCE(EndDate, curdate()) as date) >= CAST(T3.date as date)
-      AND (Area = 'All' OR T3.housingAtTime.RoomAtTime.area = Area)
-      AND (Building = 'All' OR T3.housingAtTime.RoomAtTime.building = Building)
+      -- a departure ends its housing at the departure time, which housingAtTime excludes
+      AND ((Area = 'All' AND Building = 'All') OR EXISTS (
+          SELECT 1 FROM study.housing h
+          WHERE h.id = T3.id
+            AND h.qcstate.publicdata = true
+            AND h.date <= T3.date
+            AND (h.enddate IS NULL OR h.enddate >= T3.date)
+            AND (Area = 'All' OR h.room.building.area = Area)
+            AND (Building = 'All' OR h.room.building = Building)))
 
     UNION ALL
 
@@ -72,7 +79,7 @@ FROM
     FROM study.Deaths T4
     WHERE T4.date IS NOT NULL
       AND CAST(COALESCE(StartDate, '1900-01-01') as date) <= T4.date AND CAST(COALESCE(EndDate, curdate()) as date) >= CAST(T4.date as date)
-      AND (Area = 'All' OR T4.housingAtTime.RoomAtTime.area = Area)
+      AND (Area = 'All' OR T4.housingAtTime.RoomAtTime.building.area = Area)
       AND (Building = 'All' OR T4.housingAtTime.RoomAtTime.building = Building)
       AND T4.qcstate.publicdata = true
 
@@ -95,7 +102,7 @@ FROM
             AND h.qcstate.publicdata = true
             AND CAST(h.date AS DATE) <= CAST(T5.date AS DATE)
             AND (h.enddate IS NULL OR CAST(h.enddate AS DATE) > CAST(T5.date AS DATE))
-            AND (Area = 'All' OR h.room.area = Area)
+            AND (Area = 'All' OR h.room.building.area = Area)
             AND (Building = 'All' OR h.room.building = Building)))
       AND T5.qcstate.publicdata = true
 ) q
