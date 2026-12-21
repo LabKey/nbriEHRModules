@@ -51,7 +51,6 @@ import org.labkey.api.security.UserManager;
 import org.labkey.api.security.ValidEmail;
 import org.labkey.api.security.permissions.AdminPermission;
 import org.labkey.api.security.permissions.InsertPermission;
-import org.labkey.api.util.HtmlString;
 import org.labkey.api.util.URLHelper;
 import org.labkey.api.util.logging.LogHelper;
 import org.labkey.api.view.HtmlView;
@@ -72,8 +71,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 public class NBRI_EHRController extends SpringActionController
 {
@@ -415,7 +414,7 @@ public class NBRI_EHRController extends SpringActionController
         @Override
         public ModelAndView getConfirmView(Object form, BindException errors)
         {
-            return new HtmlView(HtmlString.of("Add the standard daily health codes that this folder doesn't have yet? Existing codes are left as they are."));
+            return HtmlView.of("Add the standard daily health codes that this folder doesn't have yet? Existing codes are left as they are.");
         }
 
         @Override
