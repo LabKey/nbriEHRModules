@@ -76,6 +76,12 @@ function beforeUpdate(row, oldRow, errors){
         let occupied = triggerHelper.animalsRemainingInRoom(roomKey(row, oldRow), row.dateDisabled);
         if (occupied) {
             errors['dateDisabled'] = occupied;
+            return;
+        }
+
+        let held = triggerHelper.cageHoldsActiveOnDisable(roomKey(row, oldRow), null, row.dateDisabled);
+        if (held) {
+            errors['dateDisabled'] = held;
         }
     }
 }

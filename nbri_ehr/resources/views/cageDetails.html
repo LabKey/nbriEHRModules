@@ -22,6 +22,14 @@
                     style: 'padding-bottom: 20px;'
         },{
             tag: 'div',
+                    id :'cageHolds_' + webpart.wrapperDivId,
+                    style: 'padding-bottom: 20px;'
+        },{
+            tag: 'div',
+                    id :'reports_' + webpart.wrapperDivId,
+                    style: 'padding-bottom: 20px;'
+        },{
+            tag: 'div',
                     id :'allAnimals_' + webpart.wrapperDivId
         }];
 
@@ -36,7 +44,7 @@
             detailFilterArray.push(LABKEY.Filter.create('location', LABKEY.ActionURL.getParameter('cage'), LABKEY.Filter.Types.EQUAL));
         }
 
-        var cageColumns = 'cage,room,room/building,room/building/area,indoor_outdoor,cage_type,' +
+        var cageColumns = 'cage,room,room/building,room/building/area,indoor_outdoor,cage_type,hold/heldWith,hold/holdStatus,' +
                 'cageRequirements/cageSqFt,cageRequirements/cageHeight,cageRequirements/TotalAnimals,' +
                 'cageRequirements/sqFtPerAnimal,cageRequirements/animalsPerSqFt,' +
                 'cageRequirements/cageCuFt,cageRequirements/cuFtPerAnimal,cageRequirements/animalsPerCuFt,' +
@@ -67,6 +75,16 @@
             }).render('cageDetails_' + webpart.wrapperDivId);
         }
 
+        // Not read-only: inserting and editing go to the cage hold form.
+        new LABKEY.QueryWebPart({
+            title: 'Cage Holds In This Room',
+            schemaName: 'nbri_ehr',
+            queryName: 'cageHolds',
+            filterArray: [LABKEY.Filter.create('room', LABKEY.ActionURL.getParameter('room'), LABKEY.Filter.Types.EQUAL)],
+            sort: '-date',
+            frame: 'portal'
+        }).render('cageHolds_' + webpart.wrapperDivId);
+
         LDK.Utils.getReadOnlyQWP({
             title: 'All Animals Ever Housed',
             schemaName: 'study',
@@ -85,6 +103,25 @@
             filterArray: filterArray2,
             sort: '-Date'
         }).render('activeAnimals_' + webpart.wrapperDivId);
+
+        var overlapParams = {room: LABKEY.ActionURL.getParameter('room')};
+        if (LABKEY.ActionURL.getParameter('cage'))
+            overlapParams.cage = LABKEY.ActionURL.getParameter('cage');
+
+        Ext4.create('LDK.panel.WebpartPanel', {
+            title: 'Other Reports',
+            items: [{
+                xtype: 'ldk-navpanel',
+                sections: [{
+                    header: null,
+                    items: [{
+                        name: 'Find Animals Housed In This Room At A Specific Time',
+                        url: LABKEY.ActionURL.buildURL('ehr', 'housingOverlaps', null, overlapParams)
+                    }]
+                }]
+            }],
+            renderTo: 'reports_' + webpart.wrapperDivId
+        });
     });
 
 </script>

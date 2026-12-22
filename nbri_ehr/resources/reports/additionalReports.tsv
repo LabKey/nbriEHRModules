@@ -19,7 +19,7 @@ animalGroups	Colony Management	query	Groups	true		study	animal_group_members				
 activeClinTreatmentOrders	Clinical	query	Active Clinical Medication Orders	true		study	treatment_order	Clinical Active Treatment Orders		date	false	false		qcstate/publicdata	This report contains the treatment orders entered for each animal
 activeBehaviorTreatmentOrders	Behavior	query	Active Behavior Medication Orders	true		study	treatment_order	Behavior Active Treatment Orders		date	false	false		qcstate/publicdata	This report contains the treatment orders entered for each animal
 allTreatments	Clinical	query	All Treatment Orders	true		study	treatment_order				false	false		qcstate/publicdata	This report shows all treatment orders
-behTreatments	Behavior	query	All Behavior Medication Orders	true		study	treatment_order	behavior			false	false		qcstate/publicdata	This report shows all behavior treatment orders
+behTreatments	Behavior	query	All Behavior Medication Orders	true		study	treatment_order	Behavior Treatment Orders			false	false		qcstate/publicdata	This report shows all behavior treatment orders
 behDrug	Behavior	query	Behavior Drug Administration	true		study	drug	Behavior			false	false		qcstate/publicdata	This report shows all behavior drug administrations
 FileRepository	General	js	File Repository	true		study	FileRepository				false	false		qcstate/publicdata	File Repository for uploading and viewing animal related files
 observationSchedule	Daily Reports	js	Today's Observation Schedule	true		study	observationSchedule			date	false	false		qcstate/publicdata	This report contains a list of today's treatments to be administered
@@ -60,8 +60,8 @@ dailyHealthLogEntries	General	js	Daily Health Log Entries	true		study	dailyHealt
 serology	Lab Results	query	Serology/Virology	TRUE		study	serology			date	FALSE	FALSE		qcstate/publicdata	This report displays serology and virology data for the selected animal
 hematology	Lab Results	js	Hematology	true		study	hematology			date	false	false			Contains results of hematology panels. Can be displayed either by panel, or showing reference ranges.
 biochemistry	Lab Results	js	Biochemistry	true		study	bloodChemistry			date	false	false			Contains results of chemistry panels. Can be displayed either by panel, or showing reference ranges.
-microbiology	Lab Results	query	Microbiology	true		study	Microbiology Results			date	false	false		qcstate/publicdata
-parasitology	Lab Results	query	Parasitology	true		study	Parasitology Results			date	false	false		qcstate/publicdata	Contains results of parasitology testing
+microbiology	Lab Results	query	Microbiology	true		study	microbiology			date	false	false		qcstate/publicdata
+parasitology	Lab Results	query	Parasitology	true		study	parasitologyResults			date	false	false		qcstate/publicdata	Contains results of parasitology testing
 miscTests	Lab Results	query	Misc Tests	true		study	miscTests			date	false	false		qcstate/publicdata	Contains miscellaneous lab results
 urinalysis	Lab Results	js	Urinalysis	true		study	urinalysisResults			date	false	false			Contains urinalysis results
 cageutil	Colony Management	query	Housing Metrics	TRUE		study	housing	Housing Metrics		date	FALSE	FALSE		qcstate/publicdata	This report contains cage space metrics for the current housing of each animal

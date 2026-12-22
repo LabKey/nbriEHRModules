@@ -362,6 +362,59 @@ EHR.reports.hematology = function(panel, tab){
     });
 };
 
+EHR.reports.urinalysisResults = function(panel, tab){
+    var filterArray = panel.getFilterArray(tab);
+    filterArray.nonRemovable.push(LABKEY.Filter.create('QCState/Label', 'Completed;Review Required', LABKEY.Filter.Types.EQUALS_ONE_OF));
+
+    var config = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'urinalysisPivot',
+        title: "By Panel:",
+        titleField: 'Id',
+        sort: '-date',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querycmp',
+        style: 'margin-bottom:20px;',
+        queryConfig: config
+    });
+
+    config = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'urinalysisMisc',
+        title: "Urinalysis Misc:",
+        titleField: 'Id',
+        sort: '-date',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querycmp',
+        style: 'margin-bottom:20px;',
+        queryConfig: config
+    });
+
+    config = panel.getQWPConfig({
+        schemaName: 'study',
+        queryName: 'urinalysisRefRange',
+        title: "Reference Ranges:",
+        titleField: 'Id',
+        sort: '-date',
+        filters: filterArray.nonRemovable,
+        removeableFilters: filterArray.removable
+    });
+
+    tab.add({
+        xtype: 'ldk-querycmp',
+        style: 'margin-bottom:20px;',
+        queryConfig: config
+    });
+};
+
 EHR.reports.bloodChemistry = function(panel, tab){
     var filterArray = panel.getFilterArray(tab);
     filterArray.nonRemovable.push(LABKEY.Filter.create('QCState/Label', 'Completed;Review Required', LABKEY.Filter.Types.EQUALS_ONE_OF));

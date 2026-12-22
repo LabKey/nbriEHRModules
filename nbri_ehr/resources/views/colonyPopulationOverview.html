@@ -1,0 +1,172 @@
+<style>
+    .colony-report-form-group {
+        display: grid;
+        grid-template-columns: 150px auto;
+        gap: 10px;
+        margin-bottom: 10px;
+        align-items: center;
+    }
+
+    .colony-report-input-field {
+        width: 200px;
+    }
+</style>
+
+<form id="colony-report-form">
+    <div class="colony-report-form-group">
+        <label for="area">Area:</label>
+        <select id="area" class="colony-report-input-field" disabled>
+            <option value="">Loading...</option>
+        </select>
+    </div>
+
+    <div class="colony-report-form-group">
+        <label for="building">Building:</label>
+        <select id="building" class="colony-report-input-field" disabled>
+            <option value="">Loading...</option>
+        </select>
+    </div>
+
+    <div class="colony-report-form-group">
+        <label for="startDate">Start Date:</label>
+        <input type="date" id="startDate" class="colony-report-input-field">
+    </div>
+
+    <div class="colony-report-form-group">
+        <label for="endDate">End Date:</label>
+        <input type="date" id="endDate" class="colony-report-input-field">
+    </div>
+
+    <button id="colony-report-submit" type="submit">Submit</button>
+</form>
+
+<br>
+<div id="colony_plot"></div>
+<br>
+<div id="colony_by_species"></div>
+<div id="colony_by_species_sex"></div>
+
+<script type="text/javascript" nonce="<%=scriptNonce%>">
+    function populateSelect(selectId, queryName, column, label) {
+        LABKEY.Query.selectRows({
+            schemaName: 'ehr_lookups',
+            queryName: queryName,
+            columns: column,
+            sort: column,
+            success: function(results) {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '';
+                const allOption = document.createElement("option");
+                allOption.value = "All";
+                allOption.textContent = "All";
+                select.appendChild(allOption);
+                results.rows.forEach(function(row) {
+                    const option = document.createElement("option");
+                    option.value = row[column];
+                    option.textContent = row[column];
+                    select.appendChild(option);
+                });
+                select.disabled = false;
+            },
+            failure: function(error) {
+                console.error('Failed to load ' + label + ':', error);
+                document.getElementById(selectId).innerHTML = '<option value="">Failed to load ' + label + '</option>';
+            }
+        });
+    }
+
+    populateSelect('area', 'areas', 'area', 'areas');
+    populateSelect('building', 'buildings', 'name', 'buildings');
+
+    document.getElementById("colony-report-form").addEventListener("submit", submitDates);
+
+    function submitDates(event) {
+
+        document.getElementById("colony_plot").innerHTML = "";
+        document.getElementById("colony_by_species").innerHTML = "";
+        document.getElementById("colony_by_species_sex").innerHTML = "";
+
+        event.preventDefault(); // Prevents form submission
+        const area = document.getElementById("area").value;
+        const building = document.getElementById("building").value;
+        const startDate = document.getElementById("startDate").value;
+        const endDate = document.getElementById("endDate").value;
+
+        LABKEY.Query.selectRows({
+            schemaName: 'study',
+            queryName: 'colonyPopulationChangeBySpecies',
+            columns: 'Category,species',
+            parameters: {
+                StartDate: startDate,
+                EndDate: endDate,
+                Area: area,
+                Building: building
+                // EndDate: Ext4.Date.format(date, LABKEY.extDefaultDateFormat)
+            },
+            success: function(results){
+                if (results.rows.length){
+                    const plot = new LABKEY.vis.BarPlot({
+                        renderTo: 'colony_plot',
+                        rendererType: 'd3',
+                        width: 2000,
+                        height: 300,
+                        labels: {
+                            main: {value: 'Population Change by Species'},
+                            yLeft: {value: 'Count'}
+                        },
+                        aes: {
+                            x: 'Category',
+                            xSub: 'species'
+                        },
+                        scales: {
+                            x: {scaleType: 'discrete'},
+                            xSub: {scaleType: 'discrete'}
+                        },
+                        options: {
+                            color: '#c0c0c0',
+                            showValues: true
+                        },
+                        data: results.rows
+                    });
+                    plot.render();
+
+                    new LABKEY.QueryWebPart({
+                        title: 'Population Change by Species',
+                        renderTo: 'colony_by_species',
+                        schemaName: 'study',
+                        queryName: 'colonyPopulationChangeSummary',
+                        dataRegionName: 'colonyPopulationChangeSummary',
+                        parameters: {
+                            StartDate: startDate,
+                            EndDate: endDate,
+                            Area: area,
+                            Building: building
+                        }
+                    });
+
+                    new LABKEY.QueryWebPart({
+                        title: 'Population Change by Species and Sex',
+                        renderTo: 'colony_by_species_sex',
+                        schemaName: 'study',
+                        queryName: 'colonyPopulationChangeSummaryBySpeciesSex',
+                        dataRegionName: 'colonyPopulationChangeSummaryBySpeciesSex',
+                        parameters: {
+                            StartDate: startDate,
+                            EndDate: endDate,
+                            Area: area,
+                            Building: building
+                        }
+
+                    });
+                }
+                else {
+                    document.getElementById("colony_plot").innerHTML = "No data available for the selected area, building and date range.";
+                }
+            },
+            failure: function(error){
+                console.error('Failed to load data:', error);
+            },
+            scope: this
+        });
+    }
+</script>

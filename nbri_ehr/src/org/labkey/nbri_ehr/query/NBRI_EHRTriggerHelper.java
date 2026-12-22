@@ -98,11 +98,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class NBRI_EHRTriggerHelper
 {
@@ -171,6 +173,9 @@ public class NBRI_EHRTriggerHelper
 
         return ti;
     }
+
+    /** Extra context flag housing.js reads to let a birth's housing into a hold cage. */
+    public static final String BIRTH_HOUSING_CONTEXT = "birthHousing";
 
     public Map<String, Object> getExtraContext()
     {
@@ -264,13 +269,18 @@ public class NBRI_EHRTriggerHelper
         List<Map<String, Object>> rows = new ArrayList<>();
         rows.add(saveRow);
 
+        Map<String, Object> context = getExtraContext();
+        // An infant is born where its dam is housed, which may be a hold cage she was allowed to stay in.
+        if ("birth".equals(formName) && isHousedIn(ConvertHelper.convert(row.get("dam"), String.class), location, date))
+            context.put(BIRTH_HOUSING_CONTEXT, true);
+
         if (updateRecord)
         {
-            ti.getUpdateService().updateRows(_user, _container, rows, null, null, getExtraContext());
+            ti.getUpdateService().updateRows(_user, _container, rows, null, null, context);
         }
         else
         {
-            ti.getUpdateService().insertRows(_user, _container, rows, errors, null, getExtraContext());
+            ti.getUpdateService().insertRows(_user, _container, rows, errors, null, context);
         }
 
         if (errors.hasErrors())
@@ -1255,6 +1265,288 @@ public class NBRI_EHRTriggerHelper
             return a == b;
 
         return a.getTime() == b.getTime();
+    }
+
+    private record CageInfo(String location, String room, @Nullable Date dateDisabled, @Nullable String cageType) {}
+
+    private record CageHold(int rowId, String primaryCage, String holdCage, Date date, @Nullable Date enddate) {}
+
+    private @Nullable CageInfo getCage(@Nullable String location)
+    {
+        if (location == null)
+            return null;
+
+        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("location"), location);
+        Map<String, Object> row = new TableSelector(getTableInfo("ehr_lookups", "cage"), PageFlowUtil.set("location", "room", "dateDisabled", "cage_type"), filter, null).getMap();
+        if (row == null)
+            return null;
+
+        return new CageInfo(location, (String) row.get("room"), toDate(row.get("dateDisabled")), (String) row.get("cage_type"));
+    }
+
+    private List<CageHold> getCageHolds(SimpleFilter filter)
+    {
+        List<CageHold> holds = new ArrayList<>();
+        new TableSelector(getTableInfo(NBRI_EHRSchema.NAME, "cageHolds"), PageFlowUtil.set("rowid", "primaryCage", "holdCage", "date", "enddate"), filter, new Sort("date")).forEachMap(row ->
+                holds.add(new CageHold((Integer) row.get("rowid"), (String) row.get("primaryCage"), (String) row.get("holdCage"), toDate(row.get("date")), toDate(row.get("enddate")))));
+        return holds;
+    }
+
+    private static SimpleFilter cageHoldFilter(Collection<String> locations)
+    {
+        SimpleFilter filter = new SimpleFilter();
+        filter.addClause(new SimpleFilter.OrClause(
+                new SimpleFilter.InClause(FieldKey.fromString("primaryCage"), locations),
+                new SimpleFilter.InClause(FieldKey.fromString("holdCage"), locations)));
+        return filter;
+    }
+
+    // Half-open: a hold ending at the moment another starts does not overlap it.
+    private static boolean overlapsOpenEnded(Date start, @Nullable Date end, Date otherStart, @Nullable Date otherEnd)
+    {
+        return (end == null || otherStart.before(end)) && (otherEnd == null || otherEnd.after(start));
+    }
+
+    private String formatPeriod(Date start, @Nullable Date end)
+    {
+        return _dateFormat.format(start) + " to " + (end == null ? "ongoing" : _dateFormat.format(end));
+    }
+
+    /** The room both cages are in, or null when either is unknown or they are in different rooms. */
+    public @Nullable String cageHoldRoom(String primaryCage, String holdCage)
+    {
+        CageInfo primary = getCage(primaryCage);
+        CageInfo hold = getCage(holdCage);
+        return primary != null && hold != null && Objects.equals(primary.room(), hold.room()) ? primary.room() : null;
+    }
+
+    /** Field name to message for each rule a cage hold save would break. */
+    public Map<String, String> validateCageHold(Object rowIdValue, String primaryCage, String holdCage, Object dateValue, Object enddateValue)
+    {
+        Map<String, String> errors = new LinkedHashMap<>();
+        Integer rowId = ConvertHelper.convert(rowIdValue, Integer.class);
+        Date date = toDate(dateValue);
+        Date enddate = toDate(enddateValue);
+        if (primaryCage == null || holdCage == null || date == null)
+            return errors;
+
+        if (enddate != null && enddate.before(date))
+            errors.put("enddate", "The hold cannot end before it starts.");
+
+        if (primaryCage.equals(holdCage))
+        {
+            errors.put("holdCage", "A cage cannot be held with itself.");
+            return errors;
+        }
+
+        CageInfo primary = getCage(primaryCage);
+        CageInfo hold = getCage(holdCage);
+        if (primary == null)
+            errors.put("primaryCage", "Unknown cage: " + primaryCage + ".");
+        if (hold == null)
+            errors.put("holdCage", "Unknown cage: " + holdCage + ".");
+        if (primary == null || hold == null)
+            return errors;
+
+        if (!Objects.equals(primary.room(), hold.room()))
+            errors.put("holdCage", "Held cages must be in the same room: " + primaryCage + " is in " + primary.room() + " and " + holdCage + " is in " + hold.room() + ".");
+
+        for (CageInfo cage : List.of(primary, hold))
+        {
+            if (cage.dateDisabled() != null && (enddate == null || DateUtils.truncate(cage.dateDisabled(), Calendar.DATE).before(DateUtils.truncate(enddate, Calendar.DATE))))
+                errors.putIfAbsent(cage == primary ? "primaryCage" : "holdCage", "Cage " + cage.location() + " is disabled as of " + _dateFormat.format(cage.dateDisabled()) + ".");
+        }
+
+        getCageHolds(cageHoldFilter(List.of(primaryCage, holdCage))).stream()
+                .filter(l -> rowId == null || l.rowId() != rowId)
+                .filter(l -> overlapsOpenEnded(date, enddate, l.date(), l.enddate()))
+                .findFirst()
+                .ifPresent(l -> errors.putIfAbsent("date", "Overlaps the hold on " + l.primaryCage() + " and " + l.holdCage() + ", " + formatPeriod(l.date(), l.enddate()) + ". A cage can be in only one hold at a time."));
+
+        return errors;
+    }
+
+    /** A warning for each held cage too small on its own for the animals housed there once the hold ends. */
+    public List<String> cageHoldEndWarnings(String primaryCage, String holdCage, Object enddateValue)
+    {
+        Date enddate = toDate(enddateValue);
+        if (enddate == null)
+            return List.of();
+
+        return Stream.of(primaryCage, holdCage)
+                .filter(Objects::nonNull)
+                .map(cage -> cageOvercrowdedOnClose(cage, enddate))
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private @Nullable String cageOvercrowdedOnClose(String location, Date enddate)
+    {
+        CageInfo cage = getCage(location);
+        if (cage == null || cage.cageType() == null)
+            return null;
+
+        SimpleFilter typeFilter = new SimpleFilter(FieldKey.fromString("cagetype"), cage.cageType());
+        Map<String, Object> type = new TableSelector(getTableInfo("ehr_lookups", "cage_type"), PageFlowUtil.set("sqft", "length", "width", "height"), typeFilter, null).getMap();
+        if (type == null)
+            return null;
+
+        Double sqFt = ConvertHelper.convert(type.get("sqft"), Double.class);
+        Double length = ConvertHelper.convert(type.get("length"), Double.class);
+        Double width = ConvertHelper.convert(type.get("width"), Double.class);
+        if (sqFt == null && length != null && width != null)
+            sqFt = length * width / 144;
+        Double height = ConvertHelper.convert(type.get("height"), Double.class);
+
+        // Occupants from the close onward, sized as demographicsCageClass sizes them today.
+        FieldKey reqSqFtKey = FieldKey.fromString("Id/CageClass/ReqSqFt");
+        FieldKey reqHeightKey = FieldKey.fromString("Id/CageClass/ReqHeight");
+        TableInfo housing = getHousingTableInfo();
+        Map<FieldKey, ColumnInfo> cols = QueryService.get().getColumns(housing, PageFlowUtil.set(FieldKey.fromString("Id"), reqSqFtKey, reqHeightKey));
+        MutableObject<Double> requiredSqFt = new MutableObject<>(0.0);
+        MutableObject<Double> requiredHeight = new MutableObject<>(0.0);
+        new TableSelector(housing, cols.values(), housedFilter(location, enddate), null).forEach(object -> {
+            Results rs = new ResultsImpl(object, cols);
+            Double req = ConvertHelper.convert(rs.getObject(reqSqFtKey), Double.class);
+            Double reqHeight = ConvertHelper.convert(rs.getObject(reqHeightKey), Double.class);
+            if (req != null)
+                requiredSqFt.setValue(requiredSqFt.get() + req);
+            if (reqHeight != null)
+                requiredHeight.setValue(Math.max(requiredHeight.get(), reqHeight));
+        });
+
+        List<String> shortfalls = new ArrayList<>();
+        if (sqFt != null && requiredSqFt.get() > sqFt)
+            shortfalls.add(String.format("needs %.2f sq ft and has %.2f", requiredSqFt.get(), sqFt));
+        if (height != null && requiredHeight.get() > height)
+            shortfalls.add(String.format("needs %.0f in of height and has %.0f", requiredHeight.get(), height));
+
+        return shortfalls.isEmpty() ? null : "Once the hold ends, " + location + " is too small for the animals housed there: it " + String.join(", and ", shortfalls) + ".";
+    }
+
+    // Public housing in the cage still active on or after the date.
+    private SimpleFilter housedFilter(String location, Date from)
+    {
+        FieldKey enddate = FieldKey.fromString("enddate");
+        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("cage"), location);
+        filter.addCondition(FieldKey.fromParts("QCState", "PublicData"), true);
+        filter.addClause(new SimpleFilter.OrClause(
+                CompareType.ISBLANK.createFilterClause(enddate, null),
+                CompareType.GT.createFilterClause(enddate, from)));
+        return filter;
+    }
+
+    /** Error for a housing record placing an animal in the hold cage during a hold it wasn't already there for, or null. */
+    public @Nullable String housingBlockedByCageHold(@Nullable String id, @Nullable String objectid, String location, Object dateValue, Object enddateValue, @Nullable String oldLocation, Object oldDateValue, Object oldEnddateValue)
+    {
+        Date date = toDate(dateValue);
+        if (location == null || date == null)
+            return null;
+
+        Date enddate = toDate(enddateValue);
+        Date oldDate = location.equals(oldLocation) ? toDate(oldDateValue) : null;
+        Date oldEnddate = toDate(oldEnddateValue);
+        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("holdCage"), location);
+        return getCageHolds(filter).stream()
+                .filter(l -> overlapsOpenEnded(date, enddate, l.date(), l.enddate()))
+                .filter(l -> oldDate == null || !overlapsOpenEnded(oldDate, oldEnddate, l.date(), l.enddate()))
+                .filter(l -> !housedThroughHoldStart(id, objectid, location, l.date(), date))
+                .findFirst()
+                .map(l -> location + " is on hold with " + l.primaryCage() + " (" + formatPeriod(l.date(), l.enddate()) + ") and is not available for new housing. House the animal in " + l.primaryCage() + ".")
+                .orElse(null);
+    }
+
+    // Whether the animal's other public housing keeps it in the cage without a break from the hold start until the date.
+    private boolean housedThroughHoldStart(@Nullable String id, @Nullable String objectid, String location, Date holdStart, Date until)
+    {
+        if (id == null || !until.after(holdStart))
+            return false;
+
+        FieldKey enddateKey = FieldKey.fromString("enddate");
+        SimpleFilter filter = new SimpleFilter(FieldKey.fromString("Id"), id);
+        filter.addCondition(FieldKey.fromParts("QCState", "PublicData"), true);
+        filter.addCondition(FieldKey.fromString("date"), until, CompareType.LT);
+        filter.addClause(new SimpleFilter.OrClause(
+                CompareType.ISBLANK.createFilterClause(enddateKey, null),
+                CompareType.GT.createFilterClause(enddateKey, holdStart)));
+        if (objectid != null)
+            filter.addCondition(FieldKey.fromString("objectid"), objectid, CompareType.NEQ);
+
+        Date coveredUntil = holdStart;
+        for (Map<String, Object> stay : new TableSelector(getHousingTableInfo(), PageFlowUtil.set("cage", "date", "enddate"), filter, new Sort("date")).getMapCollection())
+        {
+            Date stayStart = toDate(stay.get("date"));
+            Date stayEnd = toDate(stay.get("enddate"));
+            if (!location.equals(stay.get("cage")) || stayStart == null || stayStart.after(coveredUntil))
+                return false;
+            if (stayEnd == null)
+                return true;
+            if (stayEnd.after(coveredUntil))
+                coveredUntil = stayEnd;
+        }
+
+        return !coveredUntil.before(until);
+    }
+
+    private boolean isHousedIn(@Nullable String id, String location, Date date)
+    {
+        if (id == null)
+            return false;
+
+        SimpleFilter filter = housedFilter(location, date);
+        filter.addCondition(FieldKey.fromString("Id"), id);
+        filter.addCondition(FieldKey.fromString("date"), date, CompareType.LTE);
+        return new TableSelector(getHousingTableInfo(), filter, null).exists();
+    }
+
+    // A hold ending any time on the given day no longer holds its cages that day.
+    private Optional<CageHold> cageHoldActiveAfter(Collection<String> locations, Date date)
+    {
+        Date day = DateUtils.truncate(date, Calendar.DATE);
+        return getCageHolds(cageHoldFilter(locations)).stream()
+                .filter(l -> l.enddate() == null || DateUtils.truncate(l.enddate(), Calendar.DATE).after(day))
+                .findFirst();
+    }
+
+    private String cageHoldBlocks(String action, CageHold hold)
+    {
+        return "Cannot " + action + ": " + hold.primaryCage() + " and " + hold.holdCage() + " are in a cage hold (" + formatPeriod(hold.date(), hold.enddate()) + "). End the hold first.";
+    }
+
+    /** Error when the cage is in a current or future hold, or null. */
+    public @Nullable String cageHoldsActiveOnDelete(@Nullable String location)
+    {
+        if (location == null)
+            return null;
+
+        return cageHoldActiveAfter(List.of(location), new Date())
+                .map(l -> cageHoldBlocks("delete", l))
+                .orElse(null);
+    }
+
+    /** Error when cages being disabled on the given date are still part of an active hold, or null. */
+    public @Nullable String cageHoldsActiveOnDisable(@Nullable String room, @Nullable String location, Object dateDisabledValue)
+    {
+        Date disabled = toDate(dateDisabledValue);
+        if (disabled == null || (room == null && location == null))
+            return null;
+
+        Collection<String> locations;
+        if (location != null)
+        {
+            locations = List.of(location);
+        }
+        else
+        {
+            SimpleFilter roomFilter = new SimpleFilter(FieldKey.fromString("room"), room);
+            locations = new TableSelector(getTableInfo("ehr_lookups", "cage"), PageFlowUtil.set("location"), roomFilter, null).getArrayList(String.class);
+            if (locations.isEmpty())
+                return null;
+        }
+
+        return cageHoldActiveAfter(locations, disabled)
+                .map(l -> cageHoldBlocks("disable", l))
+                .orElse(null);
     }
 
     // A birth or pregnancy outcome row announces its own animal, which is the offspring rather than the dam, so the
