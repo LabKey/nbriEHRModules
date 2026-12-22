@@ -49,6 +49,7 @@ import org.labkey.test.components.ext4.ComboBox;
 import org.labkey.test.components.ext4.Window;
 import org.labkey.test.components.ui.grids.QueryGrid;
 import org.labkey.test.pages.ehr.AnimalHistoryPage;
+import org.labkey.test.pages.ehr.EnterDataPage;
 import org.labkey.test.pages.ehr.EHRAdminPage;
 import org.labkey.test.pages.ehr.EHRLookupPage;
 import org.labkey.test.pages.ehr.NotificationAdminPage;
@@ -64,7 +65,6 @@ import org.labkey.test.util.ext4cmp.Ext4CmpRef;
 import org.labkey.test.util.ext4cmp.Ext4ComboRef;
 import org.labkey.test.util.ext4cmp.Ext4FieldRef;
 import org.labkey.test.util.ext4cmp.Ext4GridRef;
-import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
@@ -831,9 +831,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         setInvestigator.addRow(Map.of("protocol", fullProtocol, "InvestigatorId", getInvestigatorRowId(DUMMY_INVES_LAST_NAME)));
         setInvestigator.execute(getApiHelper().getConnection(), getContainerPath());
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Arrivals"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef arrivals = _helper.getExt4GridForFormSection("Arrivals");
         _helper.addRecordToGrid(arrivals);
@@ -936,9 +936,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     @Test
     public void testAssignmentFormLookupColumns()
     {
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Assignment"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef protocols = getExpandedFormSectionGrid("Protocol Assignment");
         _helper.addRecordToGrid(protocols);
@@ -1013,7 +1013,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         String currentProject = String.valueOf(current.get("activeProjectAssignments/project"));
 
         log("Verifying the group assignment form shows the current group");
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Animal Group Assignment"));
         Ext4GridRef groups = getExpandedFormSectionGrid("Group Assignments");
         _helper.addRecordToGrid(groups);
@@ -1024,9 +1024,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         verifyPreviousRecordClosed("animal_group_members", "groupId", animalId, currentGroup, newGroup);
 
         log("Verifying the assignment form shows the current protocol and project");
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Assignment"));
-        lockForm();
+        _helper.lockForm();
         Ext4GridRef protocols = getExpandedFormSectionGrid("Protocol Assignment");
         _helper.addRecordToGrid(protocols);
         protocols.setGridCell(1, "Id", animalId);
@@ -1054,7 +1054,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
 
         beginAt(WebTestHelper.buildURL("ehr", getContainerPath(), "dataEntryForm", Map.of("formType", "Assignment", "taskid", taskid)));
         waitForElement(Locator.linkWithText("Submit Final"), WAIT_FOR_PAGE);
-        lockForm();
+        _helper.lockForm();
         protocols = getExpandedFormSectionGrid("Protocol Assignment");
         verifyCurrentValueColumn(protocols, "Id/activeProtocolAssignments/protocolDisplayText", "Current Protocol", currentProtocol, "protocol", "New Protocol");
         assertEquals("Reopened draft has the wrong number of protocol rows", 1, protocols.getRowCount());
@@ -1134,9 +1134,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         LocalDate approve = LocalDate.now().minusDays(30);
         LocalDate expectedEnd = approve.plusYears(3);
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("New Protocol"));
-        lockForm();
+        _helper.lockForm();
 
         log("Entering the protocol");
         _helper.getExt4FieldForFormSection("Protocol", "IACUC Protocol").setValue(protocol);
@@ -1300,9 +1300,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         insertCounts.addRow(Map.of("protocol", protocol, "amendmentId", originalId, "species", "MMU", "allowed", 8));
         insertCounts.execute(getApiHelper().getConnection(), getContainerPath());
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Protocol Amendment"));
-        lockForm();
+        _helper.lockForm();
 
         log("Verifying choosing a protocol seeds the grid with the counts in effect");
         _helper.getExt4FieldForFormSection("Protocol Amendment", "IACUC Protocol").setValue(protocol);
@@ -1771,9 +1771,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         assertEquals("Animal Details did not report the open conception", conceptId + " (" + conceptionDays + " days)",
                 getSnapshotFieldValue(damId, "Pregnant"));
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Birth"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef births = _helper.getExt4GridForFormSection("Births");
         verifyBirthColumnOrder(births);
@@ -1920,9 +1920,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         conceptions.addRow(Map.of("conceptId", secondConcept, "date", now.minusDays(160), "Id", damId, "sire", sireId, "QCStateLabel", "Completed", "performedby", 1004));
         conceptions.execute(getApiHelper().getConnection(), getContainerPath());
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Birth"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef births = _helper.getExt4GridForFormSection("Births");
 
@@ -1995,9 +1995,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         conceptions.addRow(Map.of("conceptId", secondConcept, "date", now.minusDays(190), "Id", secondDam, "sire", secondSire, "QCStateLabel", "Completed", "performedby", 1004));
         conceptions.execute(getApiHelper().getConnection(), getContainerPath());
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Birth"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef births = _helper.getExt4GridForFormSection("Births");
         startWithConception(births, firstConcept, 1);
@@ -2079,9 +2079,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         conception.addRow(Map.of("conceptId", conceptId, "date", now.minusDays(90), "Id", animalId, "QCStateLabel", "Completed", "performedby", 1004));
         conception.execute(getApiHelper().getConnection(), getContainerPath());
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Pregnancy Outcomes"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef outcomes = _helper.getExt4GridForFormSection("Pregnancy Outcomes");
         _helper.addRecordToGrid(outcomes);
@@ -2125,9 +2125,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         String conceptId = "TESTCONCEPT3";
         LocalDateTime now = LocalDateTime.now();
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Conception"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef conceptions = _helper.getExt4GridForFormSection("Conception");
         Assert.assertFalse("Breeding Type describes the birth and should no longer appear on the Conception form",
@@ -2208,7 +2208,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     {
         String animalId = "TEST4551032";
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Clinical Cases"));
 
         //Fill out Clinical Case section with Id, Date, Open Remark
@@ -2290,7 +2290,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         waitForValidationToClear("Id is required");
         setCaseSubjective("Closing the case");
         waitAndClick(Ext4Helper.Locators.ext4Button("Edit"));
-        _helper.getExt4FieldForFormSection("Clinical Case", "Close Date").setValue(LocalDateTime.now().format(_dateFormat));
+        setBoundFieldValue("Clinical Case", "Close Date", LocalDateTime.now().format(_dateFormat));
         _helper.setDataEntryField("closeRemark", "Case closed.");
 
         submitForm("Submit Final", "Finalize");
@@ -2357,7 +2357,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     public void testBulkClinicalEntry()
     {
         String animalId = "44443";
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Bulk Clinical Entry"));
 
         Ext4GridRef observationOrders = _helper.getExt4GridForFormSection("Observation Orders");
@@ -2505,7 +2505,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
 
     private Ext4GridRef openBulkClinicalWeights()
     {
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Bulk Clinical Entry"));
         return getExpandedFormSectionGrid("Weights");
     }
@@ -2603,7 +2603,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     // new case, or "Similar Case Exists" when the animal already has an active case for the same problem.
     private void createClinicalCase(String animalId, String confirmWindowTitle)
     {
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Clinical Cases"));
         Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Clinical Case", "Problem Area");
         problem.clickTrigger();
@@ -2699,7 +2699,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         // Behavior must be stored as a Behavior observation and everything else as Clinical, otherwise the
         // entry drops out of the behavior views (study.behaviorObservations filters on type = 'Behavior').
         log("Entering an uncategorized and a Behavior-categorized observation type on the Observations form");
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Observations"));
 
         Ext4GridRef observations = _helper.getExt4GridForFormSection("Observations");
@@ -2737,7 +2737,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     public void testObservationBulkEdit()
     {
         log("Verifying the bulk edit Observation/Score editor follows the selected Category");
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Bulk Clinical Entry"));
 
         Ext4GridRef observations = _helper.getExt4GridForFormSection("Observations");
@@ -3148,8 +3148,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         preliminaryDiagnoses.setGridCell(1, "diagnosis", "Inflammation");
         preliminaryDiagnoses.setGridCell(1, "severity", "Marked");
         preliminaryDiagnoses.setGridCell(1, "distribution", "Diffuse");
-        _helper.getExt4FieldForFormSection("Necropsy", "Accession Number").setValue(ACCESSION_NUMBER);
-        setFormSectionFieldUntilWarningClears("Necropsy", "Accession Number", ACCESSION_NUMBER, "Accession number is required");
+        setBoundFieldValue("Necropsy", "Accession Number", ACCESSION_NUMBER);
         submitNecropsyStage("Submit Preliminary Results");
         stopImpersonating();
         goToEHRFolder();
@@ -3481,7 +3480,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         impersonate(NBRI_FULL_SUBMITTER_VET_TECH);
 
         //Navigate to Enter Data > Clinical Cases
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Clinical Cases"));
 
         //Fill out Clinical Case section with Id, Date, Open Remark
@@ -3572,7 +3571,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         Ext4FieldRef enddateField = _helper.getExt4FieldForFormSection("Clinical Case", "Close Date");
         if (!enddateField.isVisible())
             Ext4Helper.Locators.ext4Button("Edit").findElement(getDriver()).click(); //click again
-        enddateField.setValue(LocalDateTime.now().minusDays(1).format(_dateFormat));
+        setBoundFieldValue("Clinical Case", "Close Date", LocalDateTime.now().minusDays(1).format(_dateFormat));
 
         // Verify close remark required
         waitForText("Close remark required when closing a case.");
@@ -3995,9 +3994,9 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         houseAnimals(new String[]{TRANSFER_ANIMALS[0]}, CAGE_IN_R1);
         houseAnimals(new String[]{TRANSFER_ANIMALS[1]}, CAGE_IN_R2);
 
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Housing Transfers"));
-        lockForm();
+        _helper.lockForm();
 
         Ext4GridRef housing = _helper.getExt4GridForFormSection("Housing Transfers");
         _helper.addRecordToGrid(housing);
@@ -4220,7 +4219,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         insertHousingAndAssignments(animalId, LocalDateTime.now().minusDays(10), CAGE_IN_R1, PROJECT_ID, PROTOCOL_ID, EHRQCState.COMPLETED);
 
         log("Entering two codes on the Daily Health form");
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Daily Health"));
         Ext4GridRef codes = _helper.getExt4GridForFormSection("Daily Health");
         _helper.addRecordToGrid(codes);
@@ -4717,7 +4716,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         String drug1 = "Aluminum Hydroxide";
 
         log("Adding behavioral case for " + animalId1);
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Behavioral Cases"));
         waitForText("The field: Id is required");
         Ext4FieldRef problem = _helper.getExt4FieldForFormSection("Behavior Case", "Problem Area");
@@ -4755,7 +4754,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         submitForm("Submit Final", "Finalize");
 
         log("Adding behavioral case 31 days old for " + animalId2);
-        gotoEnterData();
+        EnterDataPage.beginAt(this, getContainerPath());
         waitAndClickAndWait(Locator.linkWithText("Behavioral Cases"));
         waitForText("The field: Id is required");
 
@@ -4838,7 +4837,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         waitAndClick(Ext4Helper.Locators.ext4Button("Edit"));
 
         // Verify close remark required
-        _helper.getExt4FieldForFormSection("Behavior Case", "Close Date").setValue(LocalDateTime.now().format(_dateFormat));
+        setBoundFieldValue("Behavior Case", "Close Date", LocalDateTime.now().format(_dateFormat));
         waitForText("Close remark required when closing a case.");
         _helper.setDataEntryField("closeRemark", "Case closed.");
 
@@ -4980,14 +4979,6 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         return response.getRows().get(0);
     }
 
-    private void verifyRowCreated(String schema, String query, String animalId, int rowCount)
-    {
-        goToSchemaBrowser();
-        DataRegionTable table = viewQueryData(schema, query);
-        table.setFilter("Id", "Equals", animalId);
-        Assert.assertEquals("Record not created in " + schema + "." + query, rowCount, table.getDataRowCount());
-    }
-
     // Enters the Subjective ("s") comment on a case-close form and waits for its "must enter at least one
     // comment" warning to clear, re-entering the value if it didn't take. EHR form sections can still be
     // (re)building shortly after a form/window opens, and a value typed too early is silently discarded.
@@ -5018,37 +5009,6 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         }, "\"" + warning + "\" did not clear after re-setting " + label, WAIT_FOR_JAVASCRIPT);
     }
 
-    private void submitForm(String buttonText, String windowTitle)
-    {
-        submitForm(buttonText, windowTitle, true);
-    }
-
-    private void submitForm(String buttonText, String windowTitle, boolean expectNavigation)
-    {
-        waitForFormValidationToClear();
-        Locator submitFinalBtn = Locator.linkWithText(buttonText);
-        shortWait().until(ExpectedConditions.elementToBeClickable(submitFinalBtn));
-        Window<?> msgWindow;
-        try
-        {
-            submitFinalBtn.findElement(getDriver()).click();
-            msgWindow = new Window.WindowFinder(this.getDriver()).withTitleContaining(windowTitle).waitFor();
-        }
-        catch (NoSuchElementException e)
-        {
-            //retry
-            sleep(500);
-            submitFinalBtn.findElement(getDriver()).click();
-            msgWindow = new Window.WindowFinder(this.getDriver()).withTitleContaining(windowTitle).waitFor();
-        }
-        // a successful save navigates to the form's success URL, but a refused one leaves the browser on the form,
-        // so only the former can wait for a page load
-        if (expectNavigation)
-            msgWindow.clickButton("Yes");
-        else
-            msgWindow.clickButton("Yes", 0);
-    }
-
     /**
      * Submits the form expecting the save to be refused, and asserts the given message is reported. Dismisses the
      * alert the panel raises so the form can be corrected and submitted again. A refused save is logged as a server
@@ -5059,28 +5019,5 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         submitForm("Submit Final", "Finalize", false);
         waitForFormError(message);
         new Window.WindowFinder(getDriver()).withTitle("Error").waitFor().clickButton("OK", true);
-    }
-
-    private void gotoEnterData()
-    {
-        beginAt(WebTestHelper.buildURL("ehr", getContainerPath(), "enterData.view"));
-    }
-
-    private void lockForm()
-    {
-        Locator.XPathLocator lockBtn = Ext4Helper.Locators.ext4Button("Lock Entry");
-        Locator.XPathLocator unlockBtn = Ext4Helper.Locators.ext4Button("Unlock Entry");
-        try
-        {
-            log("Locking the entry");
-            waitForElement(lockBtn);
-            lockBtn.findElement(getDriver()).click();
-            waitForElementToDisappear(lockBtn);
-            Assert.assertTrue("Entry did not lock", isElementPresent(unlockBtn));
-        }
-        catch (NoSuchElementException e)
-        {
-            log("Form is already unlocked");
-        }
     }
 }
