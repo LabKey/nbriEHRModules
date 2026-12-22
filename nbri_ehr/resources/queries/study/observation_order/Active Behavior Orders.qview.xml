@@ -19,6 +19,6 @@
         <filter column="type" operator="eq" value="Behavior"/>
     </filters>
     <sorts>
-        <sort column="date"/>
+        <sort column="date" descending="true"/>
     </sorts>
 </customView>

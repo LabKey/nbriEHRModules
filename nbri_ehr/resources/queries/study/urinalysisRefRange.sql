@@ -48,7 +48,7 @@ FROM (
     c.remark,
     ROUND(CONVERT(age_in_months(c.id.dataset.demographics.birth, c.date), DOUBLE) / 12.0, 1) as ageAtTime
     FROM "Urinalysis Results" c
-    WHERE c.qcstate.publicdata = true AND result is not null
+    WHERE result is not null
 ) c
 LEFT JOIN ehr_lookups.ageclass ac  ON c.ageAtTime >= ac."min" AND
   (c.ageAtTime < ac."max" OR ac."max" is null) AND

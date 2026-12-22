@@ -23,6 +23,8 @@ import org.labkey.api.ehr.EHRService;
 import org.labkey.api.ehr.SharedEHRUpgradeCode;
 import org.labkey.api.ehr.buttons.MarkCompletedButton;
 import org.labkey.api.ehr.dataentry.DefaultDataEntryFormFactory;
+import org.labkey.api.ehr.dataentry.SingleQueryFormProvider;
+import org.labkey.api.ehr.dataentry.SingleQueryFormSection;
 import org.labkey.api.ehr.demographics.ParentsDemographicsProvider;
 import org.labkey.api.ehr.demographics.SourceDemographicsProvider;
 import org.labkey.api.ehr.history.AntibioticSensitivityLabworkType;
@@ -96,7 +98,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
     @Override
     public @Nullable Double getSchemaVersion()
     {
-        return 26.009;
+        return 26.010;
     }
 
     @Override
@@ -236,8 +238,11 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         NotificationService.get().registerNotification(new NBRIWeeklyCageSizeNotification(this));
         // TODO: register NBRINecropsyPreliminaryNotification and NBRINecropsyFinalNotification once they can carry the printable necropsy report
 
-        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Printable Necropsy Report", this, DetailsURL.fromString("/nbri_ehr-necropsyReport.view"), "Pathology");
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Acquisition Report", this, DetailsURL.fromString("/nbri_ehr-acquisitionReport.view"), "Population Overview");
+        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Population Change Summary", this, DetailsURL.fromString("/nbri_ehr-colonyPopulationOverview.view"), "Population Overview");
+        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Census by Date", this, DetailsURL.fromString("/nbri_ehr-censusByDate.view"), "Population Overview");
+        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.housing, "Find Animals Housed In A Given Room/Cage At A Specific Time", this, DetailsURL.fromString("/ehr/housingOverlaps.view?groupById=1"), "Commonly Used Queries");
+        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.animalSearch, "Find Animals Housed At The Center Over A Date Range", this, DetailsURL.fromString("/ehr/housingOverlaps.view?groupById=1"), "Other Searches");
 
 
         // Ensure N: is mounted if it's configured, as it's being mapped in via a symlink/shortcut, so we can't
@@ -262,6 +267,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRINecropsyFinalFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIDeathFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIHousingFormType.class, this));
+        EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRICageHoldsFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIMedicationTreatmentFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIProjectFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIProtocolFormType.class, this));
@@ -285,6 +291,11 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIConceptionFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIProtocolAmendmentFormType.class, this));
         EHRService.get().registerFormType(new DefaultDataEntryFormFactory(NBRIDailyHealthFormType.class, this));
+
+        SingleQueryFormSection cageHoldSection = new SingleQueryFormSection(NBRI_EHRSchema.NAME, "cageHolds", "Cage Hold");
+        cageHoldSection.addClientDependency(ClientDependency.supplierFromPath("nbri_ehr/model/sources/CageHolds.js"));
+        cageHoldSection.addConfigSource("CageHolds");
+        EHRService.get().registerSingleFormOverride(new SingleQueryFormProvider(this, NBRI_EHRSchema.NAME, "cageHolds", cageHoldSection));
     }
 
     @Override

@@ -1,0 +1,48 @@
+<style>
+    .census-form-group {
+        display: grid;
+        grid-template-columns: 150px auto;
+        gap: 10px;
+        margin-bottom: 10px;
+        align-items: center;
+    }
+
+    .census-input-field {
+        width: 200px;
+    }
+</style>
+
+<form id="census-form">
+    <div class="census-form-group">
+        <label for="censusDate">Census Date:</label>
+        <input type="date" id="censusDate" class="census-input-field">
+    </div>
+
+    <button id="census-submit" type="submit">Submit</button>
+</form>
+
+<br>
+<div id="room_utilization"></div>
+
+<script type="text/javascript" nonce="<%=scriptNonce%>">
+    document.getElementById("census-form").addEventListener("submit", submitDate);
+
+    function submitDate(event) {
+        event.preventDefault();
+
+        document.getElementById("room_utilization").innerHTML = "";
+
+        const censusDate = document.getElementById("censusDate").value;
+
+        new LABKEY.QueryWebPart({
+            title: 'Census by Species, Sex and Room',
+            renderTo: 'room_utilization',
+            schemaName: 'ehr_lookups',
+            queryName: 'roomUtilizationByDate',
+            dataRegionName: 'roomUtilizationByDate',
+            parameters: {
+                censusDate: censusDate
+            }
+        });
+    }
+</script>
