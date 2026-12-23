@@ -3907,6 +3907,16 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
         beginAt(WebTestHelper.buildURL("nbri_ehr", getContainerPath(), "cageDetails", Map.of("room", room, "cage", quadCage)));
         waitForText("Cage Volume (cu ft)", "Area Surplus (sq ft)", "Height Surplus (in)");
 
+        log("Verifying the cage details page links to housing overlaps for its room and cage");
+        clickAndWait(Locator.linkWithText("Find Animals Housed In This Room At A Specific Time"));
+        Ext4FieldRef roomField = _ext4Helper.queryOne("#roomField", Ext4FieldRef.class);
+        waitFor(() -> room.equals(roomField.getRawValue()), "Room was not prefilled from the cage details link", WAIT_FOR_JAVASCRIPT);
+        assertEquals("Cage was not prefilled from the cage details link", quadCage, _ext4Helper.queryOne("#cageField", Ext4FieldRef.class).getValue());
+        clickButton("Submit", 0);
+        DataRegionTable overlaps = DataRegionTable.DataRegion(getDriver()).waitFor();
+        assertEquals("Wrong animals housed in " + quadCage, Set.of(CAGE_SIZE_ADULT, CAGE_SIZE_INFANT, CAGE_SIZE_UNWEIGHED),
+                new HashSet<>(overlaps.getColumnDataAsText("Id")));
+
         log("Verifying the daily notification lists animals changed today whose cage is out of compliance");
         assertCageSizeNotification(CAGE_SIZE_NOTIFICATION, "Cage Size Alert",
                 "Below is a list of animals whose cage does not meet cage size requirements and had an occupant with weight, housing, or cage hold changes in the past 24 hours.");
