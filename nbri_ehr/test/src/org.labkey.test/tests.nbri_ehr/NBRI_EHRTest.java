@@ -2602,6 +2602,7 @@ public class NBRI_EHRTest extends AbstractGenericEHRTest
     private void enterScheduledObservations(Map<String, String> valuesByCategory)
     {
         Ext4GridRef observation = _helper.getExt4GridForFormSection("Observations");
+        waitFor(() -> observation.getRowCount() > 0, "Scheduled observations did not load", WAIT_FOR_PAGE);
         int rowCount = observation.getRowCount();
         for (int row = 1; row <= rowCount; row++)
         {
