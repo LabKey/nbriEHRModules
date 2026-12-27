@@ -241,6 +241,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Acquisition Report", this, DetailsURL.fromString("/nbri_ehr-acquisitionReport.view"), "Population Overview");
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Population Change Summary", this, DetailsURL.fromString("/nbri_ehr-colonyPopulationOverview.view"), "Population Overview");
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Census by Date", this, DetailsURL.fromString("/nbri_ehr-censusByDate.view"), "Population Overview");
+        EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.moreReports, "Housing Overlaps", this, DetailsURL.fromString("/ehr/housingOverlaps.view?groupById=1"), "Colony Management");
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.housing, "Find Animals Housed In A Given Room/Cage At A Specific Time", this, DetailsURL.fromString("/ehr/housingOverlaps.view?groupById=1"), "Commonly Used Queries");
         EHRService.get().registerReportLink(EHRService.REPORT_LINK_TYPE.animalSearch, "Find Animals Housed At The Center Over A Date Range", this, DetailsURL.fromString("/ehr/housingOverlaps.view?groupById=1"), "Other Searches");
 
