@@ -98,7 +98,7 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
     @Override
     public @Nullable Double getSchemaVersion()
     {
-        return 26.010;
+        return 27.000;
     }
 
     @Override
