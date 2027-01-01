@@ -26,12 +26,23 @@ import org.labkey.api.module.Module;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
 import org.labkey.api.view.ActionURL;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.BR;
+import static org.labkey.api.util.DOM.H4;
+import static org.labkey.api.util.DOM.HTML;
+import static org.labkey.api.util.DOM.TABLE;
+import static org.labkey.api.util.DOM.at;
+import static org.labkey.api.util.DOM.createHtml;
 
 public class NBRIProtocolExpirationNotification extends AbstractEHRNotification
 {
@@ -61,62 +72,42 @@ public class NBRIProtocolExpirationNotification extends AbstractEHRNotification
     }
 
     @Override
-    public @Nullable String getMessageBodyHTML(Container c, User u)
+    public @Nullable HtmlString getHtmlBody(Container c, User u)
     {
         List<ExpiringProtocol> expiringProtocols = getExpiringProtocols(c, u);
-        StringBuilder html = new StringBuilder();
-        html.append("<html>");
 
-        if (!expiringProtocols.isEmpty())
-        {
-            html.append("<h4>Protocols expiring in the next ").append(DAYS_AHEAD).append(" days</h4>");
-            appendTableHtml(c, html, expiringProtocols);
-        }
-        else
-        {
-            html.append("<h4>No protocols expiring in the next ").append(DAYS_AHEAD).append(" days</h4>");
-        }
-
-        html.append("<br/>").append(EmailLinks.link("All Active Protocols", getExecuteQueryUrl(c, "ehr", "protocol", "Active Protocols")));
-
-        html.append("</html>");
-        return html.toString();
+        return createHtml(HTML(
+            H4(expiringProtocols.isEmpty() ? "No protocols" : "Protocols", " expiring in the next ", DAYS_AHEAD, " days"),
+            expiringProtocols.isEmpty() ? null : getTable(c, expiringProtocols),
+            BR(),
+            EmailLinks.link("All Active Protocols", getExecuteQueryUrl(c, "ehr", "protocol", "Active Protocols"))));
     }
 
-    private void appendTableHtml(Container c, StringBuilder html, List<ExpiringProtocol> expiringProtocols)
+    private Renderable getTable(Container c, List<ExpiringProtocol> expiringProtocols)
     {
-        html.append("<table style=\"border-collapse: collapse;\">");
-        html.append("<tr>");
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, "Protocol"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, "Title"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, "PI"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, "Expiration Date"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, "Days Until Expiration"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, "Active Animals"));
-        html.append("</tr>");
+        List<Renderable> rows = new ArrayList<>();
 
         for (int i = 0; i < expiringProtocols.size(); i++)
         {
             ExpiringProtocol protocol = expiringProtocols.get(i);
-            String bgColor = i % 2 == 0 ? "#f2f2f2" : "#fff";
-            html.append("<tr style=\"background-color:").append(bgColor).append("\">");
-
-            html.append(NotificationHelper.getNotificationGridCell(c, getProtocolLink(c, protocol), null, false, false, true));
-            html.append(NotificationHelper.getNotificationGridCell(c, protocol.getTitle()));
-            html.append(NotificationHelper.getNotificationGridCell(c, protocol.getPi()));
-            html.append(NotificationHelper.getNotificationGridCell(c, NotificationHelper.getFormattedDate(c, protocol.getExpirationDate())));
-            html.append(NotificationHelper.getNotificationGridCell(c, String.valueOf(protocol.getDaysUntilExpiration())));
-            html.append(NotificationHelper.getNotificationGridCell(c, String.valueOf(protocol.getActiveAnimals())));
-            html.append("</tr>");
+            rows.add(NotificationHelper.getStripedRow(i,
+                NotificationHelper.getNotificationGridCell(getProtocolLink(c, protocol)),
+                NotificationHelper.getNotificationGridCell(c, protocol.getTitle()),
+                NotificationHelper.getNotificationGridCell(c, protocol.getPi()),
+                NotificationHelper.getNotificationGridCell(c, NotificationHelper.getFormattedDate(c, protocol.getExpirationDate())),
+                NotificationHelper.getNotificationGridCell(c, String.valueOf(protocol.getDaysUntilExpiration())),
+                NotificationHelper.getNotificationGridCell(c, String.valueOf(protocol.getActiveAnimals()))));
         }
 
-        html.append("</table>");
+        return TABLE(at(style, "border-collapse: collapse;"),
+            NotificationHelper.getHeaderRow(c, "Protocol", "Title", "PI", "Expiration Date", "Days Until Expiration", "Active Animals"),
+            rows);
     }
 
-    private String getProtocolLink(Container c, ExpiringProtocol protocol)
+    private HtmlString getProtocolLink(Container c, ExpiringProtocol protocol)
     {
         ActionURL url = new ActionURL("ehr", "protocolDetails", c).addParameter("protocol", protocol.getProtocol());
-        return EmailLinks.link(Objects.toString(protocol.getDisplayName(), ""), url).toString();
+        return EmailLinks.link(Objects.toString(protocol.getDisplayName(), ""), url);
     }
 
     private List<ExpiringProtocol> getExpiringProtocols(Container c, User u) throws IllegalStateException

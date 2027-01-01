@@ -18,7 +18,6 @@ package org.labkey.nbri_ehr.notification;
 import org.labkey.api.data.Container;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 import org.labkey.api.module.Module;
-import org.labkey.api.security.User;
 
 public class NBRIDailyHealthUrgentNotification extends AbstractEHRNotification
 {
@@ -56,11 +55,5 @@ public class NBRIDailyHealthUrgentNotification extends AbstractEHRNotification
     public String getDescription()
     {
         return "The report sends an alert when the codes of a daily health log entry contain an enabled daily health urgent group's codes, in the group's order.";
-    }
-
-    @Override
-    public String getMessageBodyHTML(Container c, User u)
-    {
-        return null;
     }
 }

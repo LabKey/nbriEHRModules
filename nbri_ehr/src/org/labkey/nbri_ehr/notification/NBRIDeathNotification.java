@@ -18,7 +18,6 @@ package org.labkey.nbri_ehr.notification;
 import org.labkey.api.data.Container;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 import org.labkey.api.module.Module;
-import org.labkey.api.security.User;
 
 import java.util.Date;
 
@@ -56,11 +55,5 @@ public class NBRIDeathNotification extends AbstractEHRNotification
     public String getDescription()
     {
         return "The report sends an alert whenever an animal is marked dead so that necropsy can be recorded next.";
-    }
-
-    @Override
-    public String getMessageBodyHTML(Container c, User u)
-    {
-        return null;
     }
 }

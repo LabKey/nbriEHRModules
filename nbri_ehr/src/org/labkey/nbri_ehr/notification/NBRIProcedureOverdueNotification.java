@@ -25,10 +25,21 @@ import org.labkey.api.module.Module;
 import org.labkey.api.query.QueryService;
 import org.labkey.api.query.UserSchema;
 import org.labkey.api.security.User;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.HtmlString;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
+
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.BR;
+import static org.labkey.api.util.DOM.H4;
+import static org.labkey.api.util.DOM.HTML;
+import static org.labkey.api.util.DOM.TABLE;
+import static org.labkey.api.util.DOM.at;
+import static org.labkey.api.util.DOM.createHtml;
 
 
 public class NBRIProcedureOverdueNotification extends AbstractEHRNotification
@@ -57,67 +68,40 @@ public class NBRIProcedureOverdueNotification extends AbstractEHRNotification
     }
 
     @Override
-    public @Nullable String getMessageBodyHTML(Container c, User u)
+    public @Nullable HtmlString getHtmlBody(Container c, User u)
     {
         List<ProcedureOverdue> procsOverdueList = getOverDueProcedures(c, u);
-        StringBuilder html = new StringBuilder();
-        html.append("<html>");
 
-        if (!procsOverdueList.isEmpty())
-        {
-            html.append("<h4>Animals with overdue procedures</h4>");
-            appendTableHtml(c, html, procsOverdueList);
-        }
-        else
-        {
-            html.append("<h4>No overdue procedures</h4>");
-        }
-
-        html.append("<br/>");
-
-        html.append(EmailLinks.link("Click here to view Overdue Procedures report with additional actions.", getExecuteQueryUrl(c, "study", "prcOverdue", null)));
-
-        html.append("</html>");
-        return html.toString();
+        return createHtml(HTML(
+            H4(procsOverdueList.isEmpty() ? "No overdue procedures" : "Animals with overdue procedures"),
+            procsOverdueList.isEmpty() ? null : getTable(c, procsOverdueList),
+            BR(),
+            EmailLinks.link("Click here to view Overdue Procedures report with additional actions.", getExecuteQueryUrl(c, "study", "prcOverdue", null))));
     }
 
-    private void appendTableHtml(Container c, StringBuilder html, List<ProcedureOverdue> procedureOverdueList)
+    private Renderable getTable(Container c, List<ProcedureOverdue> procedureOverdueList)
     {
-        html.append("<table style=\"border-collapse: collapse;\">");
-        html.append("<tr>");
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, ("Id")));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c, ("Species")));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Room"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Cage"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Procedure"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Ordered By"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Window Start"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Window End"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Days Overdue"));
-        html.append(NotificationHelper.getNotificationGridCellHeader(c,"Remark"));
-
-        html.append("</tr>");
+        List<Renderable> rows = new ArrayList<>();
 
         for (int i = 0; i < procedureOverdueList.size(); i++)
         {
             ProcedureOverdue pod = procedureOverdueList.get(i);
-            String bgColor = i % 2 == 0 ? "#f2f2f2" : "#fff";
-            html.append("<tr style=\"background-color:").append(bgColor).append("\">");
-
-            html.append(NotificationHelper.getNotificationGridCell(c, pod.getId(), null, false, true, false));
-            html.append(NotificationHelper.getNotificationGridCell(c, pod.getSpecies()));
-            html.append(NotificationHelper.getNotificationGridCell(c, pod.getRoom()));
-            html.append(NotificationHelper.getNotificationGridCell(c, pod.getCage()));
-            html.append(NotificationHelper.getNotificationGridCell(c, pod.getProcedure()));
-            html.append(NotificationHelper.getNotificationGridCell(c, pod.getOrderedBy()));
-            html.append(NotificationHelper.getNotificationGridCell(c, NotificationHelper.getFormattedDate(c, pod.getWindowStart())));
-            html.append(NotificationHelper.getNotificationGridCell(c, NotificationHelper.getFormattedDate(c, pod.getWindowEnd())));
-            html.append(NotificationHelper.getNotificationGridCell(c, String.valueOf(pod.getDaysOverdue())));
-            html.append(NotificationHelper.getNotificationGridCell(c, pod.getRemark()));
-            html.append("</tr>");
+            rows.add(NotificationHelper.getStripedRow(i,
+                NotificationHelper.getNotificationGridCell(c, pod.getId(), null, false, true),
+                NotificationHelper.getNotificationGridCell(c, pod.getSpecies()),
+                NotificationHelper.getNotificationGridCell(c, pod.getRoom()),
+                NotificationHelper.getNotificationGridCell(c, pod.getCage()),
+                NotificationHelper.getNotificationGridCell(c, pod.getProcedure()),
+                NotificationHelper.getNotificationGridCell(c, pod.getOrderedBy()),
+                NotificationHelper.getNotificationGridCell(c, NotificationHelper.getFormattedDate(c, pod.getWindowStart())),
+                NotificationHelper.getNotificationGridCell(c, NotificationHelper.getFormattedDate(c, pod.getWindowEnd())),
+                NotificationHelper.getNotificationGridCell(c, String.valueOf(pod.getDaysOverdue())),
+                NotificationHelper.getNotificationGridCell(c, pod.getRemark())));
         }
 
-        html.append("</table>");
+        return TABLE(at(style, "border-collapse: collapse;"),
+            NotificationHelper.getHeaderRow(c, "Id", "Species", "Room", "Cage", "Procedure", "Ordered By", "Window Start", "Window End", "Days Overdue", "Remark"),
+            rows);
     }
 
     private List<ProcedureOverdue> getOverDueProcedures(Container c, User u) throws IllegalStateException

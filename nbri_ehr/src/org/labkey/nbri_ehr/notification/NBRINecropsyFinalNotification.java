@@ -8,8 +8,8 @@ package org.labkey.nbri_ehr.notification;
 import org.labkey.api.data.Container;
 import org.labkey.api.ehr.notification.AbstractEHRNotification;
 import org.labkey.api.module.Module;
-import org.labkey.api.security.User;
 
+// The email is built and sent by NBRI_EHRTriggerHelper when the stage is submitted
 public class NBRINecropsyFinalNotification extends AbstractEHRNotification
 {
     public NBRINecropsyFinalNotification(Module owner)
@@ -44,12 +44,5 @@ public class NBRINecropsyFinalNotification extends AbstractEHRNotification
     public String getDescription()
     {
         return "The report sends the final necropsy report when it is submitted.";
-    }
-
-    // the email is built and sent by NBRI_EHRTriggerHelper when the stage is submitted
-    @Override
-    public String getMessageBodyHTML(Container c, User u)
-    {
-        return null;
     }
 }
