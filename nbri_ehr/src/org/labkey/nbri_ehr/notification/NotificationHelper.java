@@ -19,71 +19,82 @@ import jakarta.annotation.Nullable;
 import org.labkey.api.data.Container;
 import org.labkey.api.ldk.notification.EmailLinks;
 import org.labkey.api.settings.LookAndFeelProperties;
-import org.labkey.api.util.PageFlowUtil;
+import org.labkey.api.util.DOM.Renderable;
+import org.labkey.api.util.DOM._Attributes;
 import org.labkey.api.view.ActionURL;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.stream.Stream;
+
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.B;
+import static org.labkey.api.util.DOM.TD;
+import static org.labkey.api.util.DOM.TH;
+import static org.labkey.api.util.DOM.TR;
+import static org.labkey.api.util.DOM.at;
 
 public class NotificationHelper
 {
     private static final String NOTIFICATION_GRID_TD_STYLE = "padding: 5px; vertical-align: top; border: 1px solid #000000;";
 
-    public static String getNotificationGridCell(Container c, String value, @Nullable String additionalStyle, boolean isHeader, boolean isId, boolean unsafePassThru)
+    public static Renderable getNotificationGridCell(Container c, String value, @Nullable String additionalStyle, boolean isHeader, boolean isId)
     {
-        String formattedValue = PageFlowUtil.filter(value);
-        if (unsafePassThru)
-        {
-            formattedValue = value;
-        }
-
+        Object content = value;
         if (isId && null != value)
         {
             ActionURL idUrl = new ActionURL("ehr", "participantView", c).addParameter("participantId", value);
-            formattedValue = EmailLinks.link(value, idUrl).toString();
+            content = EmailLinks.link(value, idUrl);
         }
 
-        if (isHeader)
-        {
-            return "<th style=\"" + NOTIFICATION_GRID_TD_STYLE + (additionalStyle == null ? "" : additionalStyle) + "\"><b>" + formattedValue + "</b></th>";
-        }
-        else
-        {
-            return "<td style=\"" + NOTIFICATION_GRID_TD_STYLE + (additionalStyle == null ? "" : additionalStyle) + "\">" + formattedValue + "</td>";
-        }
+        _Attributes attrs = at(style, NOTIFICATION_GRID_TD_STYLE + (additionalStyle == null ? "" : additionalStyle));
+        return isHeader ? TH(attrs, B(content)) : TD(attrs, content);
     }
 
-    public static String getNotificationRoomGridCell(Container c, @Nullable String room)
+    public static Renderable getNotificationGridCell(Renderable content)
+    {
+        return TD(at(style, NOTIFICATION_GRID_TD_STYLE), content);
+    }
+
+    public static Renderable getNotificationRoomGridCell(Container c, @Nullable String room)
     {
         return getCageDetailsLinkCell(c, room, room, null);
     }
 
-    public static String getNotificationCageGridCell(Container c, @Nullable String room, @Nullable String location)
+    public static Renderable getNotificationCageGridCell(Container c, @Nullable String room, @Nullable String location)
     {
         return getCageDetailsLinkCell(c, location, room, location);
     }
 
-    private static String getCageDetailsLinkCell(Container c, @Nullable String value, @Nullable String room, @Nullable String location)
+    private static Renderable getCageDetailsLinkCell(Container c, @Nullable String value, @Nullable String room, @Nullable String location)
     {
-        String formattedValue = PageFlowUtil.filter(value);
-        if (null != value && null != room)
-        {
-            ActionURL url = new ActionURL("nbri_ehr", "cageDetails", c).addParameter("room", room);
-            if (null != location)
-                url.addParameter("cage", location);
-            formattedValue = EmailLinks.link(value, url).toString();
-        }
-        return "<td style=\"" + NOTIFICATION_GRID_TD_STYLE + "\">" + formattedValue + "</td>";
+        if (null == value || null == room)
+            return getNotificationGridCell(c, value);
+
+        ActionURL url = new ActionURL("nbri_ehr", "cageDetails", c).addParameter("room", room);
+        if (null != location)
+            url.addParameter("cage", location);
+        return getNotificationGridCell(EmailLinks.link(value, url));
     }
 
-    public static String getNotificationGridCell(Container c, String value)
+    public static Renderable getNotificationGridCell(Container c, String value)
     {
-        return getNotificationGridCell(c, value, null, false, false, false);
+        return getNotificationGridCell(c, value, null, false, false);
     }
 
-    public static String getNotificationGridCellHeader(Container c, String value)
+    public static Renderable getNotificationGridCellHeader(Container c, String value)
     {
-        return getNotificationGridCell(c, value, null, true, false, false);
+        return getNotificationGridCell(c, value, null, true, false);
+    }
+
+    public static Renderable getHeaderRow(Container c, String... headers)
+    {
+        return TR(Stream.of(headers).map(header -> getNotificationGridCellHeader(c, header)));
+    }
+
+    public static Renderable getStripedRow(int rowIndex, Renderable... cells)
+    {
+        return TR(at(style, "background-color:" + (rowIndex % 2 == 0 ? "#f2f2f2" : "#fff")), (Object[]) cells);
     }
 
     public static String getFormattedDate(Container c, Date date)

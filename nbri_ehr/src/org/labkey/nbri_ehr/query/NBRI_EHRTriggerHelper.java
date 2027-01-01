@@ -64,7 +64,9 @@ import org.labkey.api.exp.api.StorageProvisioner;
 import org.labkey.api.study.Dataset;
 import org.labkey.api.study.Study;
 import org.labkey.api.study.StudyService;
+import org.labkey.api.util.DOM.Renderable;
 import org.labkey.api.util.GUID;
+import org.labkey.api.util.HtmlString;
 import org.labkey.api.util.JobRunner;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.view.ActionURL;
@@ -105,6 +107,15 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static org.labkey.api.util.DOM.A;
+import static org.labkey.api.util.DOM.Attribute.href;
+import static org.labkey.api.util.DOM.Attribute.style;
+import static org.labkey.api.util.DOM.BR;
+import static org.labkey.api.util.DOM.TABLE;
+import static org.labkey.api.util.DOM.TR;
+import static org.labkey.api.util.DOM.at;
+import static org.labkey.api.util.DOM.createHtmlFragment;
 
 public class NBRI_EHRTriggerHelper
 {
@@ -3034,7 +3045,7 @@ public class NBRI_EHRTriggerHelper
                     return;
 
                 _log.debug("NBRI daily health urgent alert sending {} match(es) in container {}", matches.size(), _container.getPath());
-                if (TriggerScriptNotification.sendMessage(getDailyHealthUrgentSubject(matches), getDailyHealthUrgentHtml(matches), recipients, _container, _user))
+                if (TriggerScriptNotification.sendMessage(getDailyHealthUrgentSubject(matches), getDailyHealthUrgentHtml(matches).toString(), recipients, _container, _user))
                     transaction.commit();
             }
         }
@@ -3109,20 +3120,14 @@ public class NBRI_EHRTriggerHelper
         return subject + entries + " entries";
     }
 
-    private String getDailyHealthUrgentHtml(List<DailyHealthUrgentMatch> matches)
+    private HtmlString getDailyHealthUrgentHtml(List<DailyHealthUrgentMatch> matches)
     {
         Map<String, String> codeNames = new HashMap<>();
         new TableSelector(getTableInfo(NBRI_EHRSchema.NAME, "dailyHealthCode"), PageFlowUtil.set("code", "name"), null, null)
                 .forEachMap(row -> codeNames.put(StringUtils.upperCase((String) row.get("code")), (String) row.get("name")));
         SimpleDateFormat dateTimeFormat = new SimpleDateFormat(LookAndFeelProperties.getInstance(_container).getDefaultDateTimeFormat());
 
-        StringBuilder html = new StringBuilder();
-        html.append("Daily health log entries matched an urgent group:<br><br>");
-        html.append("<table style=\"border-collapse: collapse;\"><tr>");
-        List.of("Urgent Group", "Id", "Observation Date", "Location", "Technician", "Codes", "Remarks", "Entry")
-                .forEach(header -> html.append(NotificationHelper.getNotificationGridCellHeader(_container, header)));
-        html.append("</tr>");
-
+        List<Renderable> rows = new ArrayList<>();
         for (DailyHealthUrgentMatch match : matches)
         {
             Map<String, Object> first = match.rows().getFirst();
@@ -3146,19 +3151,22 @@ public class NBRI_EHRTriggerHelper
                     .addParameter("query.logEntryId~eq", (String) first.get("logEntryId"))
                     .getURIString();
 
-            html.append("<tr>");
-            html.append(NotificationHelper.getNotificationGridCell(_container, PageFlowUtil.filter(match.group().name()) + "<br>" + PageFlowUtil.filter(match.group().description()), null, false, false, true));
-            html.append(NotificationHelper.getNotificationGridCell(_container, id, null, false, true, false));
-            html.append(NotificationHelper.getNotificationGridCell(_container, date == null ? "" : dateTimeFormat.format(date)));
-            html.append(NotificationHelper.getNotificationGridCell(_container, location == null ? "unknown" : location));
-            html.append(NotificationHelper.getNotificationGridCell(_container, getTechnicianName(first.get("performedby"))));
-            html.append(NotificationHelper.getNotificationGridCell(_container, codes));
-            html.append(NotificationHelper.getNotificationGridCell(_container, remarks));
-            html.append(NotificationHelper.getNotificationGridCell(_container, "<a href=\"" + PageFlowUtil.filter(entryUrl) + "\">View entry</a>", null, false, false, true));
-            html.append("</tr>");
+            rows.add(TR(
+                NotificationHelper.getNotificationGridCell(createHtmlFragment(match.group().name(), BR(), match.group().description())),
+                NotificationHelper.getNotificationGridCell(_container, id, null, false, true),
+                NotificationHelper.getNotificationGridCell(_container, date == null ? "" : dateTimeFormat.format(date)),
+                NotificationHelper.getNotificationGridCell(_container, location == null ? "unknown" : location),
+                NotificationHelper.getNotificationGridCell(_container, getTechnicianName(first.get("performedby"))),
+                NotificationHelper.getNotificationGridCell(_container, codes),
+                NotificationHelper.getNotificationGridCell(_container, remarks),
+                NotificationHelper.getNotificationGridCell(A(at(href, entryUrl), "View entry"))));
         }
-        html.append("</table>");
-        return html.toString();
+
+        return createHtmlFragment(
+            "Daily health log entries matched an urgent group:", BR(), BR(),
+            TABLE(at(style, "border-collapse: collapse;"),
+                NotificationHelper.getHeaderRow(_container, "Urgent Group", "Id", "Observation Date", "Location", "Technician", "Codes", "Remarks", "Entry"),
+                rows));
     }
 
     /** performedby holds a user id; falls back to the stored value when it names no user. */

@@ -73,6 +73,7 @@ import org.labkey.nbri_ehr.notification.NBRIDailyHealthUrgentNotification;
 import org.labkey.nbri_ehr.notification.NBRIDataValidationNotification;
 import org.labkey.nbri_ehr.notification.NBRIDeathNotification;
 import org.labkey.nbri_ehr.notification.NBRINecropsyRequestNotification;
+import org.labkey.nbri_ehr.notification.NBRINotificationTestCase;
 import org.labkey.nbri_ehr.notification.NBRIPregnancyOutcomeNotification;
 import org.labkey.nbri_ehr.notification.NBRIProcedureOverdueNotification;
 import org.labkey.nbri_ehr.notification.NBRIProtocolExpirationNotification;
@@ -84,6 +85,7 @@ import org.labkey.nbri_ehr.table.NBRI_EHRCustomizer;
 import java.io.File;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Set;
 
 public class NBRI_EHRModule extends ExtendedSimpleModule
 {
@@ -309,6 +311,12 @@ public class NBRI_EHRModule extends ExtendedSimpleModule
                 return new NBRI_EHRUserSchema(NBRI_EHRSchema.NAME, null, schema.getUser(), schema.getContainer(), NBRI_EHRSchema.getInstance().getSchema());
             }
         });
+    }
+
+    @Override
+    public @NotNull Set<Class<?>> getIntegrationTests()
+    {
+        return Set.of(NBRINotificationTestCase.class);
     }
 
     @Override
